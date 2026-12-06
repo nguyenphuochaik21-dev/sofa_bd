@@ -1,0 +1,77 @@
+@import './tokens.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+    font-family: var(--font-sans);
+    background-color: var(--bg-atelier);
+    color: var(--ink-ivory);
+  }
+
+  /* Ensure stacked Vietnamese diacritics (ẫ, ệ, ử, ố, ặ, Đ) never clip */
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+    line-height: 1.22;
+    letter-spacing: -0.01em;
+  }
+
+  p,
+  li {
+    line-height: 1.68;
+  }
+
+  /* High-visibility accessible keyboard focus ring */
+  *:focus-visible {
+    outline: 2px solid var(--accent-brass);
+    outline-offset: 3px;
+  }
+}
+
+/* Signature Craftsmanship Detail: Twin-Needle Leather Saddle Stitch Border */
+.stitched-border {
+  border: 1px dashed rgba(200, 164, 107, 0.34);
+}
+
+.stitched-border-dark {
+  border: 1px dashed rgba(28, 21, 18, 0.24);
+}
+
+.brass-hairline {
+  border-color: rgba(200, 164, 107, 0.18);
+}
+
+/* Subtle custom scrollbar */
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+::-webkit-scrollbar-track {
+  background: #14100e;
+}
+::-webkit-scrollbar-thumb {
+  background: #3a2e27;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #9e5a34;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

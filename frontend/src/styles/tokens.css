@@ -1,0 +1,26 @@
+/* ============================================================================
+ * Bọc Lại Ghế Sofa Bình Dương (Mr. Thuận) — Semantic Luxury Atelier Tokens
+ * Grounded in full-grain Italian leather, smoked walnut, raw linen & aged brass
+ * ============================================================================ */
+:root {
+  /* 6 Core Named Palette Tokens */
+  --bg-atelier: #14100e;       /* Obsidian Espresso — primary leather workshop ground */
+  --bg-surface: #211a16;       /* Smoked Walnut — elevated cabinetry & swatch surface */
+  --bg-elevated: #2b221d;      /* Warm Umber — interactive hover/drawer surface */
+  --accent-leather: #9e5a34;   /* Saddle Cognac — full-grain Italian hide tone */
+  --accent-brass: #c8a46b;     /* Brushed Brass — primary hardware & CTA accent */
+  --accent-brass-soft: rgba(200, 164, 107, 0.24);
+  --ink-ivory: #f3ede2;        /* Raw Linen Ivory — primary editorial reading ink */
+  --ink-muted: #b8aca0;        /* Chalk Taupe — secondary specification prose */
+
+  /* Daylight Editorial Alternation (High-clarity Workflow & Quote Sections) */
+  --bg-linen: #f3ede2;
+  --bg-linen-card: #faf6ef;
+  --ink-espresso: #1c1512;
+  --ink-espresso-muted: #5a4d44;
+  --border-linen: rgba(28, 21, 18, 0.14);
+
+  /* Typography & Rhythm */
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+}
