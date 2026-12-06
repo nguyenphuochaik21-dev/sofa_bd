@@ -32,15 +32,15 @@ export function TrustAndWorkflowSection({ settings }: TrustAndWorkflowSectionPro
         </div>
 
         {/* 4 Direct-Workshop Trust Pillars */}
-        <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-10 sm:mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 sm:gap-5">
           {settings.warranty_badges.map((badge, idx) => {
             const Icon = PILLAR_ICONS[idx % PILLAR_ICONS.length];
             return (
               <article
                 key={badge.title}
-                className="rounded-2xl bg-[#FAF6EF] p-6 shadow-linenCard stitched-border-dark"
+                className="flex flex-col rounded-2xl bg-[#FAF6EF] p-6 atelier-panel-light transition-colors hover:border-[#9E5A34]/35"
               >
-                <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-atelier-bg text-atelier-brass">
+                <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-atelier-bg text-atelier-brass shadow-sm">
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <h3 className="mt-4 font-display text-2xl font-semibold text-atelier-espressoInk">
@@ -53,8 +53,8 @@ export function TrustAndWorkflowSection({ settings }: TrustAndWorkflowSectionPro
         </div>
 
         {/* Authentic 4-Step Restoration Sequence (01 -> 04) */}
-        <div className="mt-16 rounded-2xl bg-[#EAE2D3]/75 p-6 sm:p-10 border border-[#1C1512]/12">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div className="mt-14 sm:mt-16 rounded-2xl bg-[#EAE2D3]/80 p-6 sm:p-10 stitched-border-dark">
+          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
             <div>
               <p className="text-sm font-semibold text-[#8A4B29]">
                 Quy trình làm việc minh bạch 4 bước
@@ -63,22 +63,25 @@ export function TrustAndWorkflowSection({ settings }: TrustAndWorkflowSectionPro
                 Thuận tiện tận nhà tại Bình Dương &amp; các tỉnh lân cận
               </h3>
             </div>
-            <p className="text-sm font-medium text-[#5A4D44]">
+            <p className="inline-flex self-start sm:self-auto items-center rounded-full bg-[#FAF6EF] px-3.5 py-1.5 text-xs font-semibold text-[#8A4B29] border border-[#1C1512]/10">
               Miễn phí 100% chi phí mang mẫu khảo sát tận nơi
             </p>
           </div>
 
-          <ol className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+          <ol className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
             {settings.workflow_steps.map((item) => (
               <li
                 key={item.step}
-                className="relative flex flex-col justify-between rounded-xl bg-[#FAF6EF] p-5 border border-[#1C1512]/10"
+                className="relative flex flex-col justify-between rounded-xl bg-[#FAF6EF] p-5 atelier-panel-light"
               >
                 <div>
-                  <span className="font-display text-4xl font-bold text-[#9E5A34]">
-                    {item.step}
-                  </span>
-                  <h4 className="mt-2 font-display text-xl font-semibold text-atelier-espressoInk">
+                  <div className="flex items-center gap-3">
+                    <span className="font-display text-4xl font-bold tabular-nums leading-none text-[#9E5A34]">
+                      {item.step}
+                    </span>
+                    <span className="h-px flex-1 bg-[#9E5A34]/20" aria-hidden="true" />
+                  </div>
+                  <h4 className="mt-3 font-display text-xl font-semibold text-atelier-espressoInk">
                     {item.title}
                   </h4>
                   <p className="mt-2 text-sm text-[#5A4D44]">{item.description}</p>

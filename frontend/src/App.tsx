@@ -17,7 +17,7 @@ export function App() {
               render3dCanvas={(props) => (
                 <Suspense
                   fallback={
-                    <div className="flex h-full min-h-[440px] sm:min-h-[540px] flex-col items-center justify-center gap-3 bg-atelier-bg text-atelier-muted">
+                    <div className="flex h-full min-h-[450px] sm:min-h-[560px] flex-col items-center justify-center gap-3 bg-atelier-bg text-atelier-muted">
                       <Loader2 className="h-7 w-7 animate-spin text-atelier-brass" />
                       <span className="text-xs font-medium">
                         Đang dựng mô hình ghế 3D &amp; ánh sáng phòng chụp...

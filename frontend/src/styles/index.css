@@ -4,12 +4,19 @@
 @tailwind utilities;
 
 @layer base {
+  html,
+  body {
+    overflow-x: clip;
+  }
+
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 5.5rem;
     font-family: var(--font-sans);
     background-color: var(--bg-atelier);
     color: var(--ink-ivory);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
 
   /* Ensure stacked Vietnamese diacritics (ẫ, ệ, ử, ố, ặ, Đ) never clip */
@@ -18,8 +25,9 @@
   h3,
   .font-display {
     font-family: var(--font-display);
-    line-height: 1.22;
+    line-height: 1.24;
     letter-spacing: -0.01em;
+    text-wrap: balance;
   }
 
   p,
@@ -34,17 +42,62 @@
   }
 }
 
-/* Signature Craftsmanship Detail: Twin-Needle Leather Saddle Stitch Border */
+/* Signature Craftsmanship Detail: Twin-Needle Leather Saddle Stitch Border (Focal Frames) */
 .stitched-border {
-  border: 1px dashed rgba(200, 164, 107, 0.34);
+  border: 1px dashed rgba(200, 164, 107, 0.36);
+  box-shadow: inset 0 1px 0 rgba(243, 237, 226, 0.04);
 }
 
 .stitched-border-dark {
-  border: 1px dashed rgba(28, 21, 18, 0.24);
+  border: 1px dashed rgba(28, 21, 18, 0.22);
+}
+
+/* Refined Cabinetry Surface Panel (Calm, high-craft card framing without dashed clutter) */
+.atelier-panel {
+  border: 1px solid rgba(200, 164, 107, 0.17);
+  box-shadow:
+    0 16px 38px -18px rgba(8, 5, 4, 0.6),
+    inset 0 1px 0 rgba(243, 237, 226, 0.045);
+}
+
+.atelier-panel-light {
+  border: 1px solid rgba(28, 21, 18, 0.12);
+  box-shadow:
+    0 14px 36px -18px rgba(27, 21, 18, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72);
 }
 
 .brass-hairline {
   border-color: rgba(200, 164, 107, 0.18);
+}
+
+/* Custom Bespoke Select Controls for Windows/macOS/Mobile Consistency */
+.atelier-select-dark {
+  appearance: none;
+  color-scheme: dark;
+  padding-right: 2.5rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23c8a46b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.85rem center;
+  background-size: 1rem 1rem;
+}
+
+.atelier-select-light {
+  appearance: none;
+  color-scheme: light;
+  padding-right: 2.5rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235a4d44' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.85rem center;
+  background-size: 1rem 1rem;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Subtle custom scrollbar */

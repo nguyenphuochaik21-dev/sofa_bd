@@ -33,19 +33,21 @@ export function ServicesShowcase({
         </div>
 
         {/* Editorial Asymmetric Service Layout */}
-        <div className="mt-12 grid grid-cols-1 gap-7 lg:grid-cols-12">
+        <div className="mt-10 sm:mt-12 grid grid-cols-1 gap-6 sm:gap-7 lg:grid-cols-12">
           {services.map((svc, index) => {
             const isLead = index === 0;
             return (
               <article
                 key={svc.id}
-                className={`group flex flex-col overflow-hidden rounded-2xl bg-atelier-surface stitched-border transition-colors hover:border-atelier-brass/60 ${
-                  isLead ? 'lg:col-span-12 lg:grid lg:grid-cols-12' : 'lg:col-span-6'
+                className={`group flex flex-col overflow-hidden rounded-2xl bg-atelier-surface transition-colors hover:border-atelier-brass/55 ${
+                  isLead
+                    ? 'stitched-border shadow-atelier lg:col-span-12 lg:grid lg:grid-cols-12'
+                    : 'atelier-panel lg:col-span-6'
                 }`}
               >
                 <div
                   className={`relative overflow-hidden bg-atelier-elevated ${
-                    isLead ? 'aspect-[16/10] lg:col-span-7 lg:aspect-auto lg:min-h-[380px]' : 'aspect-[16/10]'
+                    isLead ? 'aspect-[16/10] lg:col-span-7 lg:aspect-auto lg:min-h-[390px]' : 'aspect-[16/10]'
                   }`}
                 >
                   <img
@@ -54,19 +56,19 @@ export function ServicesShowcase({
                     loading="lazy"
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
                   />
-                  <div className="absolute left-3.5 top-3.5 flex flex-wrap gap-2">
-                    <span className="rounded-md bg-atelier-bg/90 px-3 py-1 text-xs font-medium text-atelier-ivory backdrop-blur-sm border brass-hairline">
+                  <div className="absolute left-3 top-3 sm:left-3.5 sm:top-3.5 flex flex-wrap gap-1.5 sm:gap-2">
+                    <span className="rounded-lg bg-atelier-bg/90 px-2.5 py-1 text-[11px] sm:text-xs font-medium text-atelier-ivory backdrop-blur-sm border brass-hairline shadow-sm">
                       Bảo hành {svc.warranty_months} tháng
                     </span>
-                    <span className="rounded-md bg-atelier-bg/90 px-3 py-1 text-xs font-medium text-atelier-brass backdrop-blur-sm border brass-hairline">
+                    <span className="rounded-lg bg-atelier-bg/90 px-2.5 py-1 text-[11px] sm:text-xs font-medium text-atelier-brass backdrop-blur-sm border brass-hairline shadow-sm">
                       Hoàn thiện: {svc.turnaround_days}
                     </span>
                   </div>
                 </div>
 
                 <div
-                  className={`flex flex-1 flex-col justify-between p-6 sm:p-8 ${
-                    isLead ? 'lg:col-span-5' : ''
+                  className={`flex flex-1 flex-col justify-between p-5 sm:p-7 ${
+                    isLead ? 'lg:col-span-5 lg:p-8' : ''
                   }`}
                 >
                   <div>
@@ -76,7 +78,7 @@ export function ServicesShowcase({
                     <p className="mt-1.5 text-xs font-medium text-atelier-brass">
                       {svc.subtitle_vi}
                     </p>
-                    <p className="mt-3.5 text-sm text-atelier-muted">{svc.summary_vi}</p>
+                    <p className="mt-3 text-sm text-atelier-muted">{svc.summary_vi}</p>
 
                     <ul className="mt-4 space-y-2 text-sm text-atelier-ivory/90">
                       {(svc.highlights ?? []).slice(0, 3).map((hl) => (
@@ -92,36 +94,36 @@ export function ServicesShowcase({
                   </div>
 
                   <div className="mt-6 border-t brass-hairline pt-5">
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
                         <span className="text-xs text-atelier-muted">Chi phí xưởng tham khảo từ</span>
-                        <p className="font-display text-2xl font-bold text-atelier-brass">
+                        <p className="font-display text-2xl font-bold tabular-nums text-atelier-brass">
                           {formatVnd(svc.price_from_vnd)}
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={() => setActiveDetail(svc)}
-                        className="min-h-[44px] rounded-lg border brass-hairline bg-atelier-elevated px-3.5 py-2 text-xs font-semibold text-atelier-ivory hover:border-atelier-brass transition-colors"
+                        className="min-h-[44px] rounded-xl border brass-hairline bg-atelier-elevated px-3.5 py-2 text-xs font-semibold text-atelier-ivory hover:border-atelier-brass transition-colors"
                       >
                         Xem bảng giá &amp; chi tiết
                       </button>
                     </div>
 
-                    <div className="mt-4 flex flex-wrap gap-2.5">
+                    <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
                       <button
                         type="button"
                         onClick={() => onSelectServiceForQuote(svc)}
-                        className="flex-1 min-h-[44px] rounded-lg bg-atelier-brass px-4 py-2.5 text-sm font-semibold text-atelier-bg hover:bg-[#d6b47c] transition-colors"
+                        className="flex-1 min-h-[46px] rounded-xl bg-atelier-brass px-4 py-2.5 text-sm font-semibold text-atelier-bg hover:bg-[#d6b47c] transition-colors"
                       >
                         Báo giá hạng mục này
                       </button>
                       <button
                         type="button"
                         onClick={() => onOpen3dPreset(svc.model_3d_preset)}
-                        className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border brass-hairline bg-atelier-bg px-3.5 py-2.5 text-xs font-medium text-atelier-ivory hover:border-atelier-brass transition-colors"
+                        className="inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl border brass-hairline bg-atelier-bg px-4 py-2.5 text-xs sm:text-sm font-medium text-atelier-ivory hover:border-atelier-brass transition-colors"
                       >
-                        <Box className="h-4 w-4 text-atelier-brass" aria-hidden="true" />
+                        <Box className="h-4 w-4 shrink-0 text-atelier-brass" aria-hidden="true" />
                         <span>Mô hình 3D</span>
                       </button>
                     </div>
@@ -215,7 +217,7 @@ export function ServicesShowcase({
               </ul>
             </div>
 
-            <div className="mt-8 flex flex-wrap gap-3 border-t brass-hairline pt-5">
+            <div className="mt-8 flex flex-col gap-3 border-t brass-hairline pt-5 sm:flex-row">
               <button
                 type="button"
                 onClick={() => {

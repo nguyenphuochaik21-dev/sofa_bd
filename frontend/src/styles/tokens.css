@@ -3,20 +3,29 @@
  * Grounded in full-grain Italian leather, smoked walnut, raw linen & aged brass
  * ============================================================================ */
 :root {
-  /* 6 Core Named Palette Tokens */
+  /* 6 Core Named Palette Tokens + RGB Channels for Tailwind /opacity */
   --bg-atelier: #14100e;       /* Obsidian Espresso — primary leather workshop ground */
+  --bg-atelier-rgb: 20 16 14;
   --bg-surface: #211a16;       /* Smoked Walnut — elevated cabinetry & swatch surface */
+  --bg-surface-rgb: 33 26 22;
   --bg-elevated: #2b221d;      /* Warm Umber — interactive hover/drawer surface */
+  --bg-elevated-rgb: 43 34 29;
   --accent-leather: #9e5a34;   /* Saddle Cognac — full-grain Italian hide tone */
+  --accent-leather-rgb: 158 90 52;
   --accent-brass: #c8a46b;     /* Brushed Brass — primary hardware & CTA accent */
+  --accent-brass-rgb: 200 164 107;
   --accent-brass-soft: rgba(200, 164, 107, 0.24);
   --ink-ivory: #f3ede2;        /* Raw Linen Ivory — primary editorial reading ink */
+  --ink-ivory-rgb: 243 237 226;
   --ink-muted: #b8aca0;        /* Chalk Taupe — secondary specification prose */
+  --ink-muted-rgb: 184 172 160;
 
   /* Daylight Editorial Alternation (High-clarity Workflow & Quote Sections) */
   --bg-linen: #f3ede2;
+  --bg-linen-rgb: 243 237 226;
   --bg-linen-card: #faf6ef;
   --ink-espresso: #1c1512;
+  --ink-espresso-rgb: 28 21 18;
   --ink-espresso-muted: #5a4d44;
   --border-linen: rgba(28, 21, 18, 0.14);
 

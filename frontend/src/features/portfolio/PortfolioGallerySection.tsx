@@ -44,69 +44,73 @@ export function PortfolioGallerySection({
   return (
     <section id="cong-trinh" className="border-b brass-hairline bg-atelier-bg py-16 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-          <div className="max-w-2xl">
-            <p className="text-sm font-medium text-atelier-brass">
-              Hồ sơ công trình hoàn thiện tại Bình Dương &amp; vùng lân cận
-            </p>
-            <h2 className="mt-2 font-display text-3xl font-semibold text-atelier-ivory sm:text-4xl lg:text-5xl">
-              Từng bộ ghế bàn giao đều mang dấu ấn không gian riêng của gia chủ
-            </h2>
-          </div>
+        <div className="max-w-3xl">
+          <p className="text-sm font-medium text-atelier-brass">
+            Hồ sơ công trình hoàn thiện tại Bình Dương &amp; vùng lân cận
+          </p>
+          <h2 className="mt-2 font-display text-3xl font-semibold text-atelier-ivory sm:text-4xl lg:text-5xl">
+            Từng bộ ghế bàn giao đều mang dấu ấn không gian riêng của gia chủ
+          </h2>
+        </div>
 
-          {/* Multi-Dimensional Filter Controls */}
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-            <label className="block">
-              <span className="sr-only">Lọc theo loại ghế</span>
-              <select
-                value={serviceFilter}
-                onChange={(e) => setServiceFilter(e.target.value)}
-                aria-label="Lọc theo loại ghế"
-                className="min-h-[44px] w-full rounded-xl border brass-hairline bg-atelier-surface px-3.5 py-2 text-xs sm:text-sm text-atelier-ivory"
-              >
-                <option value="all">Tất cả hạng mục ghế</option>
-                {services.map((svc) => (
-                  <option key={svc.id} value={svc.id}>
-                    {svc.title_vi}
+        {/* Dedicated Full-Width Multi-Dimensional Filter Toolbar (Never crowds heading on PC) */}
+        <div className="mt-7 grid grid-cols-1 gap-3 rounded-2xl bg-atelier-surface/80 p-3.5 sm:grid-cols-3 atelier-panel">
+          <label className="block">
+            <span className="mb-1 block text-[11px] font-medium text-atelier-muted">
+              Hạng mục ghế
+            </span>
+            <select
+              value={serviceFilter}
+              onChange={(e) => setServiceFilter(e.target.value)}
+              aria-label="Lọc theo loại ghế"
+              className="atelier-select-dark min-h-[44px] w-full rounded-xl border brass-hairline bg-atelier-bg px-3.5 py-2 text-xs sm:text-sm text-atelier-ivory hover:border-atelier-brass/50 transition-colors"
+            >
+              <option value="all">Tất cả hạng mục ghế</option>
+              {services.map((svc) => (
+                <option key={svc.id} value={svc.id}>
+                  {svc.title_vi}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="block">
+            <span className="mb-1 block text-[11px] font-medium text-atelier-muted">
+              Nhóm chất liệu
+            </span>
+            <select
+              value={materialFilter}
+              onChange={(e) => setMaterialFilter(e.target.value as MaterialCategory | 'all')}
+              aria-label="Lọc theo chất liệu"
+              className="atelier-select-dark min-h-[44px] w-full rounded-xl border brass-hairline bg-atelier-bg px-3.5 py-2 text-xs sm:text-sm text-atelier-ivory hover:border-atelier-brass/50 transition-colors"
+            >
+              {(['all', 'cowhide_leather', 'microfiber_leather', 'velvet', 'luxury_fabric'] as const).map(
+                (cat) => (
+                  <option key={cat} value={cat}>
+                    {MATERIAL_CATEGORY_LABELS[cat]}
                   </option>
-                ))}
-              </select>
-            </label>
+                )
+              )}
+            </select>
+          </label>
 
-            <label className="block">
-              <span className="sr-only">Lọc theo chất liệu</span>
-              <select
-                value={materialFilter}
-                onChange={(e) => setMaterialFilter(e.target.value as MaterialCategory | 'all')}
-                aria-label="Lọc theo chất liệu"
-                className="min-h-[44px] w-full rounded-xl border brass-hairline bg-atelier-surface px-3.5 py-2 text-xs sm:text-sm text-atelier-ivory"
-              >
-                {(['all', 'cowhide_leather', 'microfiber_leather', 'velvet', 'luxury_fabric'] as const).map(
-                  (cat) => (
-                    <option key={cat} value={cat}>
-                      {MATERIAL_CATEGORY_LABELS[cat]}
-                    </option>
-                  )
-                )}
-              </select>
-            </label>
-
-            <label className="block">
-              <span className="sr-only">Lọc theo phong cách</span>
-              <select
-                value={styleFilter}
-                onChange={(e) => setStyleFilter(e.target.value as ProjectStyle | 'all')}
-                aria-label="Lọc theo phong cách"
-                className="min-h-[44px] w-full rounded-xl border brass-hairline bg-atelier-surface px-3.5 py-2 text-xs sm:text-sm text-atelier-ivory"
-              >
-                {STYLE_FILTERS.map((st) => (
-                  <option key={st} value={st}>
-                    {STYLE_LABELS[st]}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
+          <label className="block">
+            <span className="mb-1 block text-[11px] font-medium text-atelier-muted">
+              Phong cách không gian
+            </span>
+            <select
+              value={styleFilter}
+              onChange={(e) => setStyleFilter(e.target.value as ProjectStyle | 'all')}
+              aria-label="Lọc theo phong cách"
+              className="atelier-select-dark min-h-[44px] w-full rounded-xl border brass-hairline bg-atelier-bg px-3.5 py-2 text-xs sm:text-sm text-atelier-ivory hover:border-atelier-brass/50 transition-colors"
+            >
+              {STYLE_FILTERS.map((st) => (
+                <option key={st} value={st}>
+                  {STYLE_LABELS[st]}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
 
         {/* Portfolio Grid */}
@@ -131,11 +135,11 @@ export function PortfolioGallerySection({
             </button>
           </div>
         ) : (
-          <div className="mt-10 grid grid-cols-1 gap-7 md:grid-cols-2">
+          <div className="mt-8 sm:mt-10 grid grid-cols-1 gap-6 sm:gap-7 md:grid-cols-2">
             {filteredProjects.map((proj) => (
               <article
                 key={proj.id}
-                className="group flex flex-col overflow-hidden rounded-2xl bg-atelier-surface stitched-border hover:border-atelier-brass/60 transition-colors"
+                className="group flex flex-col overflow-hidden rounded-2xl bg-atelier-surface atelier-panel hover:border-atelier-brass/55 transition-colors"
               >
                 <div className="relative aspect-[16/10] overflow-hidden bg-atelier-elevated">
                   <img
@@ -144,26 +148,26 @@ export function PortfolioGallerySection({
                     loading="lazy"
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                   />
-                  <div className="absolute left-3.5 top-3.5 flex flex-wrap gap-2">
-                    <span className="rounded-md bg-atelier-bg/90 px-3 py-1 text-xs font-medium text-atelier-ivory backdrop-blur-sm border brass-hairline">
+                  <div className="absolute left-3 top-3 sm:left-3.5 sm:top-3.5 flex flex-wrap gap-1.5 sm:gap-2">
+                    <span className="rounded-lg bg-atelier-bg/90 px-2.5 py-1 text-[11px] sm:text-xs font-medium text-atelier-ivory backdrop-blur-sm border brass-hairline shadow-sm">
                       {STYLE_LABELS[proj.style]}
                     </span>
                     {proj.material && (
-                      <span className="inline-flex items-center gap-1.5 rounded-md bg-atelier-bg/90 px-3 py-1 text-xs font-medium text-atelier-brass backdrop-blur-sm border brass-hairline">
+                      <span className="inline-flex items-center gap-1.5 rounded-lg bg-atelier-bg/90 px-2.5 py-1 text-[11px] sm:text-xs font-medium text-atelier-brass backdrop-blur-sm border brass-hairline shadow-sm">
                         <span
-                          className="h-2.5 w-2.5 rounded-full"
+                          className="h-2.5 w-2.5 shrink-0 rounded-full border border-white/25"
                           style={{ backgroundColor: proj.material.color_hex }}
                         />
-                        {proj.material.name_vi}
+                        <span className="truncate max-w-[180px] sm:max-w-none">{proj.material.name_vi}</span>
                       </span>
                     )}
                   </div>
                 </div>
 
-                <div className="flex flex-1 flex-col justify-between p-6">
+                <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
                   <div>
                     <p className="flex items-center gap-1.5 text-xs text-atelier-muted">
-                      <MapPin className="h-3.5 w-3.5 text-atelier-brass" aria-hidden="true" />
+                      <MapPin className="h-3.5 w-3.5 shrink-0 text-atelier-brass" aria-hidden="true" />
                       <span>{proj.client_area_vi}</span>
                     </p>
                     <h3 className="mt-2 font-display text-2xl font-semibold text-atelier-ivory">
@@ -174,11 +178,11 @@ export function PortfolioGallerySection({
                     </p>
                   </div>
 
-                  <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t brass-hairline pt-4">
+                  <div className="mt-6 flex flex-col gap-2.5 border-t brass-hairline pt-4 sm:flex-row sm:items-center sm:justify-between">
                     <button
                       type="button"
                       onClick={() => setSelectedProject(proj)}
-                      className="min-h-[44px] rounded-lg border brass-hairline bg-atelier-bg px-4 py-2 text-xs font-semibold text-atelier-ivory hover:border-atelier-brass"
+                      className="min-h-[44px] rounded-xl border brass-hairline bg-atelier-bg px-4 py-2 text-xs sm:text-sm font-semibold text-atelier-ivory hover:border-atelier-brass transition-colors"
                     >
                       Xem hồ sơ phục hồi
                     </button>
@@ -186,7 +190,7 @@ export function PortfolioGallerySection({
                       <button
                         type="button"
                         onClick={() => onInspectIn3d(proj)}
-                        className="min-h-[44px] rounded-lg bg-atelier-brass/15 border border-atelier-brass/40 px-4 py-2 text-xs font-semibold text-atelier-brass hover:bg-atelier-brass hover:text-atelier-bg transition-colors"
+                        className="min-h-[44px] rounded-xl bg-atelier-brass/15 border border-atelier-brass/45 px-4 py-2 text-xs sm:text-sm font-semibold text-atelier-brass hover:bg-atelier-brass hover:text-atelier-bg transition-colors"
                       >
                         Mở cấu hình 3D tương ứng
                       </button>

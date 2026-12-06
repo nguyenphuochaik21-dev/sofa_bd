@@ -71,10 +71,10 @@ export function BeforeAfterSlider({
       </div>
 
       {/* Corner Craftsmanship Captions */}
-      <span className="pointer-events-none absolute left-3.5 top-3.5 rounded-md bg-[#14100E]/90 px-3 py-1.5 text-xs font-semibold text-[#F3EDE2] backdrop-blur-sm border border-[#C8A46B]/35 shadow">
+      <span className="pointer-events-none absolute left-2.5 top-2.5 sm:left-3.5 sm:top-3.5 rounded-lg bg-atelier-bg/90 px-2.5 py-1 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-semibold text-atelier-ivory backdrop-blur-sm border border-atelier-brass/35 shadow">
         {beforeLabel}
       </span>
-      <span className="pointer-events-none absolute right-3.5 top-3.5 rounded-md bg-[#C8A46B] px-3 py-1.5 text-xs font-bold text-[#14100E] shadow">
+      <span className="pointer-events-none absolute right-2.5 top-2.5 sm:right-3.5 sm:top-3.5 rounded-lg bg-atelier-brass px-2.5 py-1 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-bold text-atelier-bg shadow">
         {afterLabel}
       </span>
 

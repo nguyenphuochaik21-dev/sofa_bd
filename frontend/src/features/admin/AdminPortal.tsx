@@ -99,19 +99,19 @@ export default function AdminPortal() {
   }
 
   return (
-    <div className="min-h-screen bg-atelier-bg text-atelier-ivory">
+    <div className="min-h-screen overflow-x-clip bg-atelier-bg text-atelier-ivory">
       {/* Top Admin Header */}
       <header className="sticky top-0 z-30 border-b brass-hairline bg-atelier-surface/95 px-4 py-3.5 backdrop-blur-md sm:px-6">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-atelier-bg stitched-border font-display text-xl font-bold text-atelier-brass">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-atelier-bg stitched-border font-display text-xl font-bold text-atelier-brass">
               T
             </span>
-            <div>
-              <h1 className="font-display text-xl sm:text-2xl font-semibold text-atelier-ivory">
+            <div className="min-w-0">
+              <h1 className="truncate font-display text-xl sm:text-2xl font-semibold text-atelier-ivory">
                 Hệ Thống Quản Trị Xưởng — Mr. Thuận
               </h1>
-              <p className="text-xs text-atelier-muted">
+              <p className="truncate text-xs text-atelier-muted">
                 Xin chào <strong className="text-atelier-brass">{summary.adminProfile.fullName}</strong> (
                 {summary.adminProfile.email})
               </p>
@@ -122,17 +122,17 @@ export default function AdminPortal() {
             <Link
               to="/"
               target="_blank"
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border brass-hairline bg-atelier-bg px-3.5 py-2 text-xs font-medium text-atelier-ivory hover:border-atelier-brass"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border brass-hairline bg-atelier-bg px-3.5 py-2 text-xs font-medium text-atelier-ivory hover:border-atelier-brass transition-colors"
             >
-              <ExternalLink className="h-3.5 w-3.5 text-atelier-brass" />
+              <ExternalLink className="h-3.5 w-3.5 shrink-0 text-atelier-brass" />
               <span>Xem Website khách hàng</span>
             </Link>
             <button
               type="button"
               onClick={() => void supabase.auth.signOut()}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-red-500/35 bg-red-500/10 px-3.5 py-2 text-xs font-semibold text-red-200 hover:bg-red-500/20"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-red-500/35 bg-red-500/10 px-3.5 py-2 text-xs font-semibold text-red-200 hover:bg-red-500/20 transition-colors"
             >
-              <LogOut className="h-3.5 w-3.5" />
+              <LogOut className="h-3.5 w-3.5 shrink-0" />
               <span>Đăng xuất</span>
             </button>
           </div>
@@ -145,7 +145,7 @@ export default function AdminPortal() {
         <aside className="lg:col-span-3">
           <nav
             aria-label="Phân hệ quản trị xưởng"
-            className="flex gap-2 overflow-x-auto rounded-2xl bg-atelier-surface p-2.5 stitched-border lg:flex-col"
+            className="flex gap-2 overflow-x-auto rounded-2xl bg-atelier-surface p-2.5 atelier-panel no-scrollbar lg:flex-col"
           >
             {NAV_TABS.map((tab) => {
               const Icon = tab.icon;

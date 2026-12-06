@@ -98,7 +98,7 @@ export function CustomerHomePage({ render3dCanvas }: CustomerHomePageProps) {
   };
 
   return (
-    <div className="min-h-screen bg-atelier-bg text-atelier-ivory">
+    <div className="min-h-screen overflow-x-clip bg-atelier-bg text-atelier-ivory">
       <Navbar settings={settings} onOpen3dStudio={() => scrollToId('phong-thu-3d')} />
 
       <main>

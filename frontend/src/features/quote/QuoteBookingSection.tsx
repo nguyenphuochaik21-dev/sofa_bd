@@ -167,7 +167,7 @@ export function QuoteBookingSection({
               định mức da/vải sát thực tế và phản hồi khoảng giá minh bạch trong vòng 10–15 phút.
             </p>
 
-            <div className="mt-8 space-y-4 rounded-2xl bg-[#FAF6EF] p-6 shadow-linenCard stitched-border-dark">
+            <div className="mt-8 space-y-4 rounded-2xl bg-[#FAF6EF] p-5 sm:p-6 atelier-panel-light">
               <p className="font-display text-2xl font-semibold text-atelier-espressoInk">
                 Liên hệ trực tiếp không cần chờ đợi
               </p>
@@ -175,15 +175,15 @@ export function QuoteBookingSection({
                 Cả hai đầu số đều có Zalo hoạt động xuyên suốt từ 07:30 đến 21:00 mỗi ngày:
               </p>
               <div className="space-y-2.5">
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#EFE8DC] p-3.5">
+                <div className="flex flex-col gap-2.5 rounded-xl bg-[#EFE8DC] p-3.5 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <span className="block text-xs text-[#5A4D44]">Mr. Thuận (Khảo sát &amp; Báo giá)</span>
-                    <strong className="text-base text-atelier-espressoInk">{hl1.display}</strong>
+                    <strong className="text-base tabular-nums text-atelier-espressoInk">{hl1.display}</strong>
                   </div>
-                  <div className="flex gap-2">
+                  <div className="grid grid-cols-2 gap-2 sm:flex">
                     <a
                       href={buildTelHref(hl1.number)}
-                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-atelier-bg px-3.5 py-2 text-xs font-semibold text-atelier-ivory"
+                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-atelier-bg px-3.5 py-2 text-xs font-semibold text-atelier-ivory hover:bg-atelier-surface transition-colors"
                     >
                       <PhoneCall className="h-3.5 w-3.5 text-atelier-brass" />
                       <span>Gọi ngay</span>
@@ -192,7 +192,7 @@ export function QuoteBookingSection({
                       href={buildZaloHref(hl1.number)}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[#9E5A34] px-3.5 py-2 text-xs font-semibold text-white"
+                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-atelier-leather px-3.5 py-2 text-xs font-semibold text-white hover:opacity-95 transition-opacity"
                     >
                       <MessageCircle className="h-3.5 w-3.5" />
                       <span>Zalo</span>
@@ -200,15 +200,15 @@ export function QuoteBookingSection({
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#EFE8DC] p-3.5">
+                <div className="flex flex-col gap-2.5 rounded-xl bg-[#EFE8DC] p-3.5 sm:flex-row sm:items-center sm:justify-between">
                   <div>
                     <span className="block text-xs text-[#5A4D44]">Xưởng Điều Phối &amp; Bảo Hành</span>
-                    <strong className="text-base text-atelier-espressoInk">{hl2.display}</strong>
+                    <strong className="text-base tabular-nums text-atelier-espressoInk">{hl2.display}</strong>
                   </div>
-                  <div className="flex gap-2">
+                  <div className="grid grid-cols-2 gap-2 sm:flex">
                     <a
                       href={buildTelHref(hl2.number)}
-                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-atelier-bg px-3.5 py-2 text-xs font-semibold text-atelier-ivory"
+                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-atelier-bg px-3.5 py-2 text-xs font-semibold text-atelier-ivory hover:bg-atelier-surface transition-colors"
                     >
                       <PhoneCall className="h-3.5 w-3.5 text-atelier-brass" />
                       <span>Gọi ngay</span>
@@ -217,7 +217,7 @@ export function QuoteBookingSection({
                       href={buildZaloHref(hl2.number)}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[#9E5A34] px-3.5 py-2 text-xs font-semibold text-white"
+                      className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-atelier-leather px-3.5 py-2 text-xs font-semibold text-white hover:opacity-95 transition-opacity"
                     >
                       <MessageCircle className="h-3.5 w-3.5" />
                       <span>Zalo</span>
@@ -401,7 +401,7 @@ export function QuoteBookingSection({
                       id="quote-service"
                       value={serviceId}
                       onChange={(e) => setServiceId(e.target.value)}
-                      className="mt-1.5 min-h-[46px] w-full rounded-xl border border-[#1C1512]/20 bg-white px-3.5 py-2.5 text-sm text-atelier-espressoInk"
+                      className="atelier-select-light mt-1.5 min-h-[46px] w-full rounded-xl border border-[#1C1512]/20 bg-white px-3.5 py-2.5 text-sm text-atelier-espressoInk"
                     >
                       <option value="">-- Chọn loại ghế --</option>
                       {services.map((s) => (
@@ -423,7 +423,7 @@ export function QuoteBookingSection({
                       id="quote-material"
                       value={materialId}
                       onChange={(e) => setMaterialId(e.target.value)}
-                      className="mt-1.5 min-h-[46px] w-full rounded-xl border border-[#1C1512]/20 bg-white px-3.5 py-2.5 text-sm text-atelier-espressoInk"
+                      className="atelier-select-light mt-1.5 min-h-[46px] w-full rounded-xl border border-[#1C1512]/20 bg-white px-3.5 py-2.5 text-sm text-atelier-espressoInk"
                     >
                       <option value="">-- Nhờ Mr. Thuận mang đủ mẫu tư vấn --</option>
                       {materials.map((m) => (
