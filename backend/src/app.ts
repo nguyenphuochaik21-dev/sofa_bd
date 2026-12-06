@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import { corsOptions } from './config/cors.js';
 import { globalErrorHandler, notFoundHandler } from './middlewares/errorMiddleware.js';
 import { publicApiLimiter } from './middlewares/rateLimitMiddleware.js';
+import { adminAccountsRouter } from './modules/accounts/accounts.routes.js';
 import { adminDashboardRouter } from './modules/dashboard/dashboard.routes.js';
 import { healthRouter } from './modules/health/health.routes.js';
 import {
@@ -49,6 +50,7 @@ export function createApp() {
 
   // Protected Admin Management Endpoints (Verified via ES256 JWKS + admin_profiles)
   app.use('/api/v1/admin/dashboard', adminDashboardRouter);
+  app.use('/api/v1/admin/accounts', adminAccountsRouter);
   app.use('/api/v1/admin/settings', adminSettingsRouter);
   app.use('/api/v1/admin/services', adminServicesRouter);
   app.use('/api/v1/admin/materials', adminMaterialsRouter);

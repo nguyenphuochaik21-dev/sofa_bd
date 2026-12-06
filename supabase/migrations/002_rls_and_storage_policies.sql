@@ -59,6 +59,7 @@ CREATE POLICY "Admins can view own or all admin profiles"
   USING (id = auth.uid() OR public.is_active_admin());
 
 DROP POLICY IF EXISTS "Owner can manage admin profiles" ON public.admin_profiles;
+DROP POLICY IF EXISTS "Owner can insert admin profiles" ON public.admin_profiles;
 CREATE POLICY "Owner can insert admin profiles"
   ON public.admin_profiles FOR INSERT
   TO authenticated

@@ -238,12 +238,24 @@ export interface AdminQuoteItem {
   } | null;
 }
 
+export type AdminRole = 'owner' | 'admin' | 'staff';
+
+export interface AdminAccountItem {
+  id: string;
+  email: string;
+  full_name: string;
+  role: AdminRole;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface AdminDashboardSummary {
   adminProfile: {
     id: string;
     email: string;
     fullName: string;
-    role: 'owner' | 'admin' | 'staff';
+    role: AdminRole;
   };
   quotes: {
     total: number;

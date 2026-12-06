@@ -1,8 +1,10 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
+import { AdminAccountsTab } from '../features/admin/AdminAccountsTab';
 import { AdminLoginCard } from '../features/admin/AdminLoginCard';
 import { AdminOverviewTab } from '../features/admin/AdminOverviewTab';
+import { adminApi } from '../services/apiClient';
 import type { AdminDashboardSummary } from '../types/domain';
 
 const MOCK_SUMMARY: AdminDashboardSummary = {
@@ -85,5 +87,48 @@ describe('Admin Portal UI — Quản Trị Xưởng Mr. Thuận', () => {
 
     fireEvent.click(screen.getByText('BG-2026-0105'));
     expect(onOpenQuotes).toHaveBeenCalledWith(MOCK_SUMMARY.recentQuotes[0]);
+  });
+
+  it('AdminAccountsTab validates password confirmation and renders team account controls for Owner', async () => {
+    vi.spyOn(adminApi, 'listAccounts').mockResolvedValueOnce([
+      {
+        id: MOCK_SUMMARY.adminProfile.id,
+        email: MOCK_SUMMARY.adminProfile.email,
+        full_name: MOCK_SUMMARY.adminProfile.fullName,
+        role: 'owner',
+        is_active: true,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      },
+    ]);
+
+    render(<AdminAccountsTab currentAdmin={MOCK_SUMMARY.adminProfile} />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Đang đăng nhập')).toBeInTheDocument();
+    });
+
+    // Validate password mismatch in Vietnamese
+    fireEvent.change(screen.getByLabelText(/Mật khẩu hiện tại/i, { selector: 'input' }), {
+      target: { value: 'OldPass123!' },
+    });
+    fireEvent.change(
+      screen.getByLabelText(/Mật khẩu mới \(tối thiểu 8 ký tự\)/i, { selector: 'input' }),
+      {
+        target: { value: 'NewStrongPass123!' },
+      }
+    );
+    fireEvent.change(screen.getByLabelText(/Nhập lại mật khẩu mới/i, { selector: 'input' }), {
+      target: { value: 'MismatchPass123!' },
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /Lưu mật khẩu mới/i }));
+    expect(
+      screen.getByText(/Mật khẩu nhập lại chưa trùng khớp với mật khẩu mới/i)
+    ).toBeInTheDocument();
+
+    // Open create secondary account form
+    fireEvent.click(screen.getByRole('button', { name: /Thêm tài khoản khác/i }));
+    expect(screen.getByText(/Khởi tạo tài khoản quản trị mới/i)).toBeInTheDocument();
   });
 });

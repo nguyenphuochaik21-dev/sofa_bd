@@ -71,6 +71,7 @@ d:\sofa\
 │   │   │   ├── projects/                     # projects.dto.ts, projects.routes.ts
 │   │   │   ├── quotes/                       # quotes.dto.ts, quotes.routes.ts (multipart + private signed URLs)
 │   │   │   ├── uploads/uploads.routes.ts     # POST /api/v1/admin/uploads (-> site-media public bucket)
+│   │   │   ├── accounts/                     # accounts.dto.ts, accounts.routes.ts (/api/v1/admin/accounts password & Owner CRUD)
 │   │   │   └── dashboard/dashboard.routes.ts # GET /api/v1/admin/dashboard/summary
 │   │   ├── types/http.ts           # AppError, AuthenticatedAdmin, asyncHandler, sendSuccess
 │   │   └── utils/slugifyVi.ts      # Vietnamese diacritic-safe URL slug generator
@@ -101,14 +102,15 @@ d:\sofa\
         │   ├── portfolio/          # BeforeAfterSection.tsx, PortfolioGallerySection.tsx
         │   ├── quote/              # QuoteBookingSection.tsx (Multipart photo dropzone + 3D snapshot prefill)
         │   └── admin/              # Phase 5 COMPLETE — Lazy-loaded Protected Admin CRM/CMS (/admin)
-        │       ├── AdminPortal.tsx        # Supabase Auth listener, ES256 role verification & 6-tab shell
+        │       ├── AdminPortal.tsx        # Supabase Auth listener, ES256 role verification & 7-tab shell
         │       ├── AdminLoginCard.tsx     # Vietnamese workshop login form
         │       ├── AdminOverviewTab.tsx   # Real-time KPI cards & recent leads table
         │       ├── AdminQuotesTab.tsx     # Master-detail CRM, signed private photos, status & quote VND
         │       ├── AdminServicesTab.tsx   # Services CRUD + Supabase Storage cover upload
         │       ├── AdminProjectsTab.tsx   # Portfolio CRUD + Before/After Storage upload & flags
         │       ├── AdminMaterialsTab.tsx  # Materials CRUD + PBR roughness/clearcoat/sheen sliders
-        │       └── AdminSettingsTab.tsx   # Singleton brand, hotlines, Zalo & hero content editor
+        │       ├── AdminSettingsTab.tsx   # Singleton brand, hotlines, Zalo & hero content editor
+        │       └── AdminAccountsTab.tsx   # Personal password change + Owner admin/staff account CRUD
         ├── three/                  # Phase 4 COMPLETE — Lazy-loaded WebGL 3D PBR Customizer
         │   ├── AtelierShowcaseSection.tsx     # Outer section shell, model tabs & swatch HUD
         │   ├── AtelierCanvas.tsx              # R3F <Canvas>, GPU Lightformer PMREM, OrbitControls & Hotspots
@@ -205,6 +207,7 @@ All credentials live in `d:\sofa\.env.local`:
 | **Admin login loop, session drop, or `403` role rejection on `/admin`** | Admin Auth Shell | `d:\sofa\frontend\src\features\admin\AdminPortal.tsx` (`loadDashboardSummary`), `AdminLoginCard.tsx`, & `backend/src/middlewares/authMiddleware.ts` |
 | **Admin Quote status update, VND quote estimate, or private customer photo preview** | Admin CRM | `d:\sofa\frontend\src\features\admin\AdminQuotesTab.tsx` & `src\services\apiClient.ts` (`adminApi.listQuotes`, `adminApi.updateQuote`) |
 | **Admin Services / Portfolio Before-After / Materials PBR / Site Settings CRUD or Storage upload** | Admin CMS | `AdminServicesTab.tsx`, `AdminProjectsTab.tsx`, `AdminMaterialsTab.tsx`, `AdminSettingsTab.tsx` & `adminApi.uploadMedia` |
+| **Admin password change (`INVALID_CURRENT_PASSWORD`) or creating/locking/resetting secondary admin accounts (`FORBIDDEN_OWNER_ONLY`)** | Admin Accounts & Security | `d:\sofa\backend\src\modules\accounts\accounts.routes.ts` (`adminAccountsRouter`, `requireOwner`), `d:\sofa\frontend\src\features\admin\AdminAccountsTab.tsx`, & `adminApi.changeMyPassword` / `adminApi.createAccount` |
 
 
 ---

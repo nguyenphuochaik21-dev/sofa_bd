@@ -196,4 +196,68 @@ describe('Bọc Lại Ghế Sofa Bình Dương — Backend REST API Integration 
     expect(deleteQuote.status).toBe(200);
     createdQuoteId = '';
   });
+
+  it('Manages workshop admin accounts, rejects invalid current password, and guards self-deletion', async () => {
+    // 1. List existing admin accounts
+    const listRes = await request(app)
+      .get('/api/v1/admin/accounts')
+      .set('Authorization', `Bearer ${adminAccessToken}`);
+    expect(listRes.status).toBe(200);
+    expect(listRes.body.data.length).toBeGreaterThanOrEqual(1);
+
+    const ownerRow = listRes.body.data.find(
+      (a: { email: string }) => a.email === 'admin@bocghesofabinhduong.vn'
+    );
+    expect(ownerRow).toBeDefined();
+
+    // 2. Reject self-deletion and wrong current_password
+    const selfDel = await request(app)
+      .delete(`/api/v1/admin/accounts/${ownerRow.id}`)
+      .set('Authorization', `Bearer ${adminAccessToken}`);
+    expect(selfDel.status).toBe(400);
+    expect(selfDel.body.error.code).toBe('CANNOT_DELETE_SELF');
+
+    const badPwdChange = await request(app)
+      .post('/api/v1/admin/accounts/change-password')
+      .set('Authorization', `Bearer ${adminAccessToken}`)
+      .send({
+        current_password: 'WrongOldPassword123!',
+        new_password: 'AnotherPassword2026!',
+      });
+    expect(badPwdChange.status).toBe(400);
+    expect(badPwdChange.body.error.code).toBe('INVALID_CURRENT_PASSWORD');
+
+    // 3. Provision a secondary staff account, update it, and clean it up
+    const tempEmail = `test-staff-${Date.now()}@bocghesofabinhduong.vn`;
+    const createAcc = await request(app)
+      .post('/api/v1/admin/accounts')
+      .set('Authorization', `Bearer ${adminAccessToken}`)
+      .send({
+        email: tempEmail,
+        full_name: 'Nhân Sự Điều Phối (Test)',
+        password: 'StaffTempPassword2026!',
+        role: 'staff',
+      });
+    expect(createAcc.status).toBe(201);
+    expect(createAcc.body.data.email).toBe(tempEmail);
+    expect(createAcc.body.data.role).toBe('staff');
+
+    const tempId = createAcc.body.data.id;
+
+    const patchAcc = await request(app)
+      .patch(`/api/v1/admin/accounts/${tempId}`)
+      .set('Authorization', `Bearer ${adminAccessToken}`)
+      .send({
+        is_active: false,
+        new_password: 'UpdatedStaffPassword2026!',
+      });
+    expect(patchAcc.status).toBe(200);
+    expect(patchAcc.body.data.is_active).toBe(false);
+
+    const delAcc = await request(app)
+      .delete(`/api/v1/admin/accounts/${tempId}`)
+      .set('Authorization', `Bearer ${adminAccessToken}`);
+    expect(delAcc.status).toBe(200);
+    expect(delAcc.body.data.deleted).toBe(true);
+  });
 });

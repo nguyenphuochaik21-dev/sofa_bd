@@ -1,6 +1,8 @@
 import type {
+  AdminAccountItem,
   AdminDashboardSummary,
   AdminQuoteItem,
+  AdminRole,
   MaterialItem,
   PortfolioProject,
   QuoteCreatedResult,
@@ -103,6 +105,46 @@ export const publicApi = {
 export const adminApi = {
   getDashboardSummary: () =>
     requestJson<AdminDashboardSummary>('/admin/dashboard/summary', {}, true),
+
+  // Admin Accounts & Password Management
+  listAccounts: () => requestJson<AdminAccountItem[]>('/admin/accounts', {}, true),
+  changeMyPassword: (payload: { current_password: string; new_password: string }) =>
+    requestJson<{ updated: boolean; message: string }>(
+      '/admin/accounts/change-password',
+      { method: 'POST', body: JSON.stringify(payload) },
+      true
+    ),
+  createAccount: (payload: {
+    email: string;
+    full_name: string;
+    password: string;
+    role: AdminRole;
+  }) =>
+    requestJson<AdminAccountItem>(
+      '/admin/accounts',
+      { method: 'POST', body: JSON.stringify(payload) },
+      true
+    ),
+  updateAccount: (
+    id: string,
+    payload: {
+      full_name?: string;
+      role?: AdminRole;
+      is_active?: boolean;
+      new_password?: string;
+    }
+  ) =>
+    requestJson<AdminAccountItem>(
+      `/admin/accounts/${id}`,
+      { method: 'PATCH', body: JSON.stringify(payload) },
+      true
+    ),
+  deleteAccount: (id: string) =>
+    requestJson<{ deleted: boolean; id: string }>(
+      `/admin/accounts/${id}`,
+      { method: 'DELETE' },
+      true
+    ),
 
   // Settings
   updateSettings: (payload: Partial<SiteSettings>) =>

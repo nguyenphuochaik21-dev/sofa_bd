@@ -2,6 +2,7 @@ import {
   Briefcase,
   ClipboardList,
   ExternalLink,
+  KeyRound,
   Layers,
   LayoutDashboard,
   Loader2,
@@ -14,6 +15,7 @@ import { Link } from 'react-router-dom';
 import { adminApi } from '../../services/apiClient';
 import { supabase } from '../../services/supabaseClient';
 import type { AdminDashboardSummary, AdminQuoteItem } from '../../types/domain';
+import { AdminAccountsTab } from './AdminAccountsTab';
 import { AdminLoginCard } from './AdminLoginCard';
 import { AdminMaterialsTab } from './AdminMaterialsTab';
 import { AdminOverviewTab } from './AdminOverviewTab';
@@ -22,7 +24,14 @@ import { AdminQuotesTab } from './AdminQuotesTab';
 import { AdminServicesTab } from './AdminServicesTab';
 import { AdminSettingsTab } from './AdminSettingsTab';
 
-type AdminTabId = 'overview' | 'quotes' | 'services' | 'projects' | 'materials' | 'settings';
+type AdminTabId =
+  | 'overview'
+  | 'quotes'
+  | 'services'
+  | 'projects'
+  | 'materials'
+  | 'settings'
+  | 'accounts';
 
 const NAV_TABS: Array<{ id: AdminTabId; label: string; icon: typeof LayoutDashboard }> = [
   { id: 'overview', label: 'Tổng quan xưởng', icon: LayoutDashboard },
@@ -31,6 +40,7 @@ const NAV_TABS: Array<{ id: AdminTabId; label: string; icon: typeof LayoutDashbo
   { id: 'projects', label: 'Công trình & Trước/Sau', icon: Briefcase },
   { id: 'materials', label: 'Chất liệu & PBR 3D', icon: Layers },
   { id: 'settings', label: 'Cấu hình Website', icon: Settings },
+  { id: 'accounts', label: 'Tài khoản & Bảo mật', icon: KeyRound },
 ];
 
 export default function AdminPortal() {
@@ -118,7 +128,19 @@ export default function AdminPortal() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setActiveTab('accounts')}
+              className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-medium transition-colors ${
+                activeTab === 'accounts'
+                  ? 'border-atelier-brass bg-atelier-brass/20 text-atelier-ivory'
+                  : 'brass-hairline bg-atelier-bg text-atelier-ivory hover:border-atelier-brass'
+              }`}
+            >
+              <KeyRound className="h-3.5 w-3.5 shrink-0 text-atelier-brass" />
+              <span>Đổi mật khẩu / Tài khoản</span>
+            </button>
             <Link
               to="/"
               target="_blank"
@@ -207,6 +229,12 @@ export default function AdminPortal() {
             <AdminMaterialsTab onChanged={() => void loadDashboardSummary()} />
           )}
           {activeTab === 'settings' && <AdminSettingsTab />}
+          {activeTab === 'accounts' && (
+            <AdminAccountsTab
+              currentAdmin={summary.adminProfile}
+              onChanged={() => void loadDashboardSummary()}
+            />
+          )}
         </section>
       </div>
     </div>

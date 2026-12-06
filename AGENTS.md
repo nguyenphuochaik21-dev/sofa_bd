@@ -43,8 +43,8 @@ Before authoring or modifying UI components, adhere to the installed workspace s
 ## 4. Clean Architecture & Security Boundaries
 
 1. **Strict Separation of Concerns:**
-   - `d:\sofa\frontend\` — Presentation (`/`), lazy-loaded 3D WebGL (`src/three/`), lazy-loaded Admin Portal (`/admin/*` -> `src/features/admin/`), and Supabase Auth sign-in (`SUPABASE_PUBLISHABLE_KEY` only).
-   - `d:\sofa\backend\` — Business validation (Zod), protected Admin CRUD, ES256 JWKS verification, rate limiting, and Supabase Storage/DB operations (`SUPABASE_SECRET_KEY`).
+   - `d:\sofa\frontend\` — Presentation (`/`), lazy-loaded 3D WebGL (`src/three/`), lazy-loaded Admin Portal (`/admin/*` -> `src/features/admin/`, including `AdminAccountsTab.tsx` for password & account management), and Supabase Auth sign-in (`SUPABASE_PUBLISHABLE_KEY` only).
+   - `d:\sofa\backend\` — Business validation (Zod), protected Admin CRUD & Owner account provisioning (`/api/v1/admin/accounts`), ES256 JWKS verification, rate limiting, and Supabase Storage/DB operations (`SUPABASE_SECRET_KEY`).
    - `d:\sofa\api\index.js` + `d:\sofa\vercel.json` — Serverless bridge deploying both `frontend/dist` and `backend/dist` seamlessly on a single Vercel project.
    - `d:\sofa\supabase\` — Canonical SQL schema migrations, RLS policies, and seed scripts.
 2. **Secret Isolation:**
