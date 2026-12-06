@@ -1,5 +1,5 @@
 import { Box, CalendarClock, Check, ShieldCheck, X } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Model3dPreset, ServiceCategory } from '../../types/domain';
 import { formatVnd } from '../../utils/format';
 
@@ -16,24 +16,29 @@ export function ServicesShowcase({
 }: ServicesShowcaseProps) {
   const [activeDetail, setActiveDetail] = useState<ServiceCategory | null>(null);
 
+  useEffect(() => {
+    if (!activeDetail) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setActiveDetail(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeDetail]);
+
   return (
-    <section id="dich-vu" className="border-b brass-hairline bg-atelier-bg py-16 sm:py-24">
+    <section id="dich-vu" className="border-b brass-hairline bg-atelier-bg py-14 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="max-w-3xl">
-          <p className="text-sm font-medium text-atelier-brass">
-            Danh mục chế tác &amp; phục hồi chuyên sâu
+        <div className="max-w-2xl">
+          <p className="text-xs sm:text-sm font-medium text-atelier-brass">
+            Dịch vụ chế tác &amp; bọc mới tại xưởng
           </p>
-          <h2 className="mt-2 font-display text-3xl font-semibold text-atelier-ivory sm:text-4xl lg:text-5xl">
-            Mỗi dòng ghế có một cấu trúc chịu lực và kỹ thuật rập may riêng biệt
+          <h2 className="mt-1.5 font-display text-3xl font-semibold text-atelier-ivory sm:text-4xl">
+            Chọn hạng mục ghế bạn cần phục hồi
           </h2>
-          <p className="mt-4 text-base text-atelier-muted">
-            Từ bộ sofa da bò Ý phòng khách biệt thự, ghế chủ tịch ốp gỗ đến khoang nội thất ô tô đòi
-            hỏi chuẩn an toàn túi khí, xưởng đều may đo riêng từng chi tiết.
-          </p>
         </div>
 
-        {/* Editorial Asymmetric Service Layout */}
-        <div className="mt-10 sm:mt-12 grid grid-cols-1 gap-6 sm:gap-7 lg:grid-cols-12">
+        {/* Clean, Scannable Service Cards (1 Primary CTA + 1 Detail/3D Trigger per card) */}
+        <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-12">
           {services.map((svc, index) => {
             const isLead = index === 0;
             return (
@@ -41,90 +46,81 @@ export function ServicesShowcase({
                 key={svc.id}
                 className={`group flex flex-col overflow-hidden rounded-2xl bg-atelier-surface transition-colors hover:border-atelier-brass/55 ${
                   isLead
-                    ? 'stitched-border shadow-atelier lg:col-span-12 lg:grid lg:grid-cols-12'
+                    ? 'stitched-border shadow-atelier md:col-span-2 lg:col-span-12 lg:grid lg:grid-cols-12'
                     : 'atelier-panel lg:col-span-6'
                 }`}
               >
                 <div
                   className={`relative overflow-hidden bg-atelier-elevated ${
-                    isLead ? 'aspect-[16/10] lg:col-span-7 lg:aspect-auto lg:min-h-[390px]' : 'aspect-[16/10]'
+                    isLead
+                      ? 'aspect-[16/10] lg:col-span-7 lg:aspect-auto lg:min-h-[330px]'
+                      : 'aspect-[16/10]'
                   }`}
                 >
                   <img
                     src={svc.cover_image_url || '/assets/services/service-sofa-luxury.png'}
                     alt={svc.title_vi}
                     loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
                   />
-                  <div className="absolute left-3 top-3 sm:left-3.5 sm:top-3.5 flex flex-wrap gap-1.5 sm:gap-2">
-                    <span className="rounded-lg bg-atelier-bg/90 px-2.5 py-1 text-[11px] sm:text-xs font-medium text-atelier-ivory backdrop-blur-sm border brass-hairline shadow-sm">
-                      Bảo hành {svc.warranty_months} tháng
-                    </span>
-                    <span className="rounded-lg bg-atelier-bg/90 px-2.5 py-1 text-[11px] sm:text-xs font-medium text-atelier-brass backdrop-blur-sm border brass-hairline shadow-sm">
-                      Hoàn thiện: {svc.turnaround_days}
+                  <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+                    <span className="rounded-lg bg-atelier-bg/90 px-2.5 py-1 text-[11px] font-medium text-atelier-ivory backdrop-blur-sm border brass-hairline">
+                      BH {svc.warranty_months} tháng • {svc.turnaround_days}
                     </span>
                   </div>
                 </div>
 
                 <div
-                  className={`flex flex-1 flex-col justify-between p-5 sm:p-7 ${
-                    isLead ? 'lg:col-span-5 lg:p-8' : ''
+                  className={`flex flex-1 flex-col justify-between p-5 sm:p-6 ${
+                    isLead ? 'lg:col-span-5 lg:p-7' : ''
                   }`}
                 >
                   <div>
-                    <h3 className="font-display text-2xl font-semibold text-atelier-ivory sm:text-3xl">
+                    <h3 className="font-display text-2xl font-semibold text-atelier-ivory sm:text-[1.7rem]">
                       {svc.title_vi}
                     </h3>
-                    <p className="mt-1.5 text-xs font-medium text-atelier-brass">
-                      {svc.subtitle_vi}
+                    <p className="mt-2 text-sm leading-relaxed text-atelier-muted line-clamp-2">
+                      {svc.summary_vi}
                     </p>
-                    <p className="mt-3 text-sm text-atelier-muted">{svc.summary_vi}</p>
 
-                    <ul className="mt-4 space-y-2 text-sm text-atelier-ivory/90">
-                      {(svc.highlights ?? []).slice(0, 3).map((hl) => (
-                        <li key={hl} className="flex items-start gap-2.5">
-                          <Check
-                            className="mt-1 h-4 w-4 shrink-0 text-atelier-brass"
-                            aria-hidden="true"
-                          />
-                          <span>{hl}</span>
-                        </li>
-                      ))}
-                    </ul>
+                    {isLead && (svc.highlights ?? []).length > 0 && (
+                      <ul className="mt-3.5 hidden space-y-1.5 text-xs text-atelier-ivory/85 lg:block">
+                        {(svc.highlights ?? []).slice(0, 2).map((hl) => (
+                          <li key={hl} className="flex items-start gap-2">
+                            <Check
+                              className="mt-0.5 h-3.5 w-3.5 shrink-0 text-atelier-brass"
+                              aria-hidden="true"
+                            />
+                            <span className="line-clamp-1">{hl}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
 
-                  <div className="mt-6 border-t brass-hairline pt-5">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div>
-                        <span className="text-xs text-atelier-muted">Chi phí xưởng tham khảo từ</span>
-                        <p className="font-display text-2xl font-bold tabular-nums text-atelier-brass">
-                          {formatVnd(svc.price_from_vnd)}
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setActiveDetail(svc)}
-                        className="min-h-[44px] rounded-xl border brass-hairline bg-atelier-elevated px-3.5 py-2 text-xs font-semibold text-atelier-ivory hover:border-atelier-brass transition-colors"
-                      >
-                        Xem bảng giá &amp; chi tiết
-                      </button>
+                  <div className="mt-5 border-t brass-hairline pt-4">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="text-xs text-atelier-muted">Chi phí tham khảo từ</span>
+                      <p className="font-display text-2xl font-bold tabular-nums text-atelier-brass">
+                        {formatVnd(svc.price_from_vnd)}
+                      </p>
                     </div>
 
-                    <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
+                    <div className="mt-3.5 flex flex-col gap-2 sm:flex-row">
                       <button
                         type="button"
                         onClick={() => onSelectServiceForQuote(svc)}
-                        className="flex-1 min-h-[46px] rounded-xl bg-atelier-brass px-4 py-2.5 text-sm font-semibold text-atelier-bg hover:bg-[#d6b47c] transition-colors"
+                        className="flex-1 min-h-[44px] rounded-xl bg-atelier-brass px-4 py-2 text-sm font-semibold text-atelier-bg hover:bg-[#d6b47c] transition-colors"
                       >
-                        Báo giá hạng mục này
+                        Nhận báo giá
                       </button>
                       <button
                         type="button"
-                        onClick={() => onOpen3dPreset(svc.model_3d_preset)}
-                        className="inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl border brass-hairline bg-atelier-bg px-4 py-2.5 text-xs sm:text-sm font-medium text-atelier-ivory hover:border-atelier-brass transition-colors"
+                        onClick={() => setActiveDetail(svc)}
+                        className="min-h-[44px] rounded-xl border brass-hairline bg-atelier-bg px-3.5 py-2 text-xs sm:text-sm font-medium text-atelier-ivory hover:border-atelier-brass transition-colors"
                       >
-                        <Box className="h-4 w-4 shrink-0 text-atelier-brass" aria-hidden="true" />
-                        <span>Mô hình 3D</span>
+                        Bảng giá &amp; 3D
                       </button>
                     </div>
                   </div>
@@ -135,7 +131,7 @@ export function ServicesShowcase({
         </div>
       </div>
 
-      {/* Service Detail & Pricing Modal */}
+      {/* Progressive Disclosure: Service Detail, Pricing Tiers & 3D Launch Modal */}
       {activeDetail && (
         <div
           role="dialog"
@@ -159,65 +155,66 @@ export function ServicesShowcase({
                 type="button"
                 onClick={() => setActiveDetail(null)}
                 aria-label="Đóng cửa sổ chi tiết dịch vụ"
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border brass-hairline bg-atelier-bg text-atelier-ivory hover:border-atelier-brass"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border brass-hairline bg-atelier-bg text-atelier-ivory hover:border-atelier-brass"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <p className="mt-4 text-sm text-atelier-muted">{activeDetail.description_vi}</p>
+            <p className="mt-3 text-sm text-atelier-muted">{activeDetail.description_vi}</p>
 
-            <div className="mt-5 flex flex-wrap gap-4 rounded-xl bg-atelier-bg/70 p-4 border brass-hairline text-xs text-atelier-ivory">
+            <div className="mt-4 flex flex-wrap gap-4 rounded-xl bg-atelier-bg/80 p-3.5 border brass-hairline text-xs text-atelier-ivory">
               <span className="inline-flex items-center gap-1.5">
                 <ShieldCheck className="h-4 w-4 text-atelier-brass" />
-                Bảo hành chính thức: <strong>{activeDetail.warranty_months} tháng</strong>
+                Bảo hành: <strong>{activeDetail.warranty_months} tháng</strong>
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <CalendarClock className="h-4 w-4 text-atelier-brass" />
-                Thời gian thi công: <strong>{activeDetail.turnaround_days}</strong>
+                Thi công: <strong>{activeDetail.turnaround_days}</strong>
               </span>
             </div>
 
             {activeDetail.pricing_tiers && activeDetail.pricing_tiers.length > 0 && (
-              <div className="mt-6">
+              <div className="mt-5">
                 <h4 className="font-display text-xl font-semibold text-atelier-ivory">
-                  Các gói chất liệu &amp; khoảng giá tại xưởng
+                  Khoảng giá tham khảo theo chất liệu
                 </h4>
-                <div className="mt-3 space-y-2.5">
+                <div className="mt-2.5 space-y-2">
                   {activeDetail.pricing_tiers.map((tier) => (
                     <div
                       key={tier.tier}
-                      className="flex flex-col justify-between gap-1 rounded-xl bg-atelier-elevated p-4 border brass-hairline sm:flex-row sm:items-center"
+                      className="flex flex-col justify-between gap-1 rounded-xl bg-atelier-elevated p-3.5 border brass-hairline sm:flex-row sm:items-center"
                     >
                       <div>
                         <p className="text-sm font-semibold text-atelier-ivory">{tier.tier}</p>
                         <p className="text-xs text-atelier-muted">Bảo hành: {tier.warranty}</p>
                       </div>
-                      <p className="font-display text-xl font-bold text-atelier-brass">
+                      <p className="font-display text-xl font-bold tabular-nums text-atelier-brass">
                         {tier.range}
                       </p>
                     </div>
                   ))}
                 </div>
-                <p className="mt-2.5 text-xs text-atelier-muted">{activeDetail.price_note_vi}</p>
               </div>
             )}
 
-            <div className="mt-6">
-              <h4 className="font-display text-xl font-semibold text-atelier-ivory">
-                Quy chuẩn kỹ thuật thực hiện
-              </h4>
-              <ul className="mt-3 space-y-2 text-sm text-atelier-ivory/90">
-                {(activeDetail.highlights ?? []).map((item) => (
-                  <li key={item} className="flex items-start gap-2.5">
-                    <Check className="mt-1 h-4 w-4 shrink-0 text-atelier-brass" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            {(activeDetail.highlights ?? []).length > 0 && (
+              <div className="mt-5">
+                <h4 className="font-display text-xl font-semibold text-atelier-ivory">
+                  Hạng mục kỹ thuật thực hiện
+                </h4>
+                <ul className="mt-2.5 space-y-2 text-sm text-atelier-ivory/90">
+                  {(activeDetail.highlights ?? []).map((item) => (
+                    <li key={item} className="flex items-start gap-2.5">
+                      <Check className="mt-1 h-4 w-4 shrink-0 text-atelier-brass" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
-            <div className="mt-8 flex flex-col gap-3 border-t brass-hairline pt-5 sm:flex-row">
+            <div className="mt-7 flex flex-col gap-3 border-t brass-hairline pt-5 sm:flex-row">
               <button
                 type="button"
                 onClick={() => {
@@ -236,9 +233,10 @@ export function ServicesShowcase({
                   setActiveDetail(null);
                   onOpen3dPreset(preset);
                 }}
-                className="min-h-[46px] rounded-xl border brass-hairline bg-atelier-bg px-5 py-2.5 text-sm font-medium text-atelier-ivory hover:border-atelier-brass"
+                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border brass-hairline bg-atelier-bg px-5 py-2.5 text-sm font-medium text-atelier-ivory hover:border-atelier-brass"
               >
-                Thử chất liệu trên ghế 3D
+                <Box className="h-4 w-4 text-atelier-brass" />
+                <span>Thử trên ghế 3D</span>
               </button>
             </div>
           </div>

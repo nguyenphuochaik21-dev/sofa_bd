@@ -3,7 +3,9 @@ import type {
   AdminDashboardSummary,
   AdminQuoteItem,
   AdminRole,
+  CatalogBootstrapPayload,
   MaterialItem,
+  PaginationMeta,
   PortfolioProject,
   QuoteCreatedResult,
   ServiceCategory,
@@ -16,6 +18,7 @@ const API_BASE = __APP_API_BASE_URL__.replace(/\/$/, '');
 interface ApiEnvelope<T> {
   success: boolean;
   data: T;
+  meta?: Record<string, unknown>;
   error?: {
     code: string;
     message: string;
@@ -72,7 +75,35 @@ async function requestJson<T>(
   return payload.data;
 }
 
+async function requestJsonWithMeta<T, M = PaginationMeta>(
+  endpoint: string,
+  init: RequestInit = {},
+  withAdminAuth = false
+): Promise<{ data: T; meta?: M }> {
+  const authHeaders = withAdminAuth ? await getAdminHeaders() : {};
+  const response = await fetch(`${API_BASE}${endpoint}`, {
+    ...init,
+    headers: {
+      'Content-Type': 'application/json',
+      ...authHeaders,
+      ...(init.headers || {}),
+    },
+  });
+
+  const payload = (await response.json().catch(() => null)) as ApiEnvelope<T> | null;
+  if (!response.ok || !payload || !payload.success) {
+    throw new ApiClientError(
+      payload?.error?.message || 'Không thể kết nối máy chủ. Vui lòng thử lại hoặc gọi 0985.648.122.',
+      payload?.error?.code || 'REQUEST_FAILED',
+      response.status
+    );
+  }
+
+  return { data: payload.data, meta: payload.meta as M | undefined };
+}
+
 export const publicApi = {
+  getCatalog: () => requestJson<CatalogBootstrapPayload>('/catalog'),
   getSettings: () => requestJson<SiteSettings>('/settings'),
   getServices: () => requestJson<ServiceCategory[]>('/services'),
   getServiceBySlug: (slug: string) => requestJson<ServiceCategory>(`/services/${slug}`),
@@ -217,13 +248,32 @@ export const adminApi = {
       true
     ),
 
-  // Quote Leads CRUD
-  listQuotes: (params?: { status?: string; search?: string }) => {
+  // Quote Leads CRUD (Supports server-side pagination + search)
+  listQuotes: (params?: { status?: string; search?: string; page?: number; limit?: number }) => {
     const qs = new URLSearchParams();
     if (params?.status && params.status !== 'all') qs.set('status', params.status);
     if (params?.search) qs.set('search', params.search);
+    if (params?.page) qs.set('page', String(params.page));
+    if (params?.limit) qs.set('limit', String(params.limit));
     const q = qs.toString();
     return requestJson<AdminQuoteItem[]>(`/admin/quotes${q ? `?${q}` : ''}`, {}, true);
+  },
+  listQuotesPaginated: (params?: {
+    status?: string;
+    search?: string;
+    page?: number;
+    limit?: number;
+  }) => {
+    const qs = new URLSearchParams();
+    if (params?.status && params.status !== 'all') qs.set('status', params.status);
+    if (params?.search) qs.set('search', params.search);
+    qs.set('page', String(params?.page ?? 1));
+    qs.set('limit', String(params?.limit ?? 15));
+    return requestJsonWithMeta<AdminQuoteItem[], PaginationMeta>(
+      `/admin/quotes?${qs.toString()}`,
+      {},
+      true
+    );
   },
   updateQuote: (
     id: string,

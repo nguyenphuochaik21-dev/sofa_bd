@@ -54,6 +54,7 @@ export const createQuoteSchema = z.object({
     .optional()
     .default(null),
   source: quoteSourceEnum.optional().default('website_form'),
+  website_url: z.string().max(200).optional().default(''),
 });
 
 export const updateQuoteAdminSchema = z.object({

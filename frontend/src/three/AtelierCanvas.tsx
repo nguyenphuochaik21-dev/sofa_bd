@@ -125,7 +125,7 @@ function CameraController({
   autoRotate: boolean;
   controlsRef: React.MutableRefObject<OrbitControlsImpl | null>;
 }) {
-  const { camera, size } = useThree();
+  const { camera, size, invalidate } = useThree();
 
   useEffect(() => {
     const cfg = CAMERA_VIEWS[viewKey];
@@ -142,7 +142,8 @@ function CameraController({
       controlsRef.current.target.set(...cfg.target);
       controlsRef.current.update();
     }
-  }, [viewKey, camera, controlsRef, size.width, size.height]);
+    invalidate();
+  }, [viewKey, camera, controlsRef, size.width, size.height, invalidate]);
 
   return (
     <OrbitControls
@@ -157,6 +158,7 @@ function CameraController({
       maxDistance={6.8}
       minPolarAngle={0.28}
       maxPolarAngle={Math.PI / 2 - 0.04}
+      onChange={() => invalidate()}
     />
   );
 }
@@ -187,6 +189,19 @@ function SceneContents({
       metalness: 0.05,
     });
   }, [stitchingContrast, swatch.hex]);
+
+  // Dispose transient GPU materials cleanly when swatches/materials change
+  useEffect(() => {
+    return () => {
+      upholsteryMaterial.dispose();
+    };
+  }, [upholsteryMaterial]);
+
+  useEffect(() => {
+    return () => {
+      pipingMaterial.dispose();
+    };
+  }, [pipingMaterial]);
 
   const normalizedPreset = preset === 'office_chair' ? 'executive_chair' : preset;
   const hotspots = HOTSPOTS_BY_PRESET[normalizedPreset] ?? [];
@@ -299,10 +314,28 @@ export default function AtelierCanvas({
 }: AtelierCanvasProps) {
   const [webglReady] = useState<boolean>(() => detectWebGlSupport());
   const [autoRotate, setAutoRotate] = useState<boolean>(true);
+  const [isStageVisible, setIsStageVisible] = useState<boolean>(true);
   const [showHotspots, setShowHotspots] = useState<boolean>(true);
   const [activeHotspotId, setActiveHotspotId] = useState<string | null>(null);
   const [viewKey, setViewKey] = useState<CameraViewKey>('overview');
+  const stageContainerRef = useRef<HTMLDivElement | null>(null);
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
+
+  // Automatically suspend continuous 60fps WebGL loop when #phong-thu-3d scrolls off-screen
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return;
+    const el = stageContainerRef.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) setIsStageVisible(entry.isIntersecting);
+      },
+      { threshold: 0.05 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
 
   const normalizedPreset = preset === 'office_chair' ? 'executive_chair' : preset;
   const hotspots = HOTSPOTS_BY_PRESET[normalizedPreset] ?? [];
@@ -338,7 +371,7 @@ export default function AtelierCanvas({
   }
 
   return (
-    <div className="flex h-full w-full flex-col bg-atelier-bg">
+    <div ref={stageContainerRef} className="flex h-full w-full flex-col bg-atelier-bg">
       {/* 1. Non-Overlapping Studio Header Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2.5 border-b brass-hairline bg-atelier-surface/95 px-3.5 py-2.5 sm:px-5 sm:py-3">
         <div className="flex min-w-0 items-center gap-2.5">
@@ -392,7 +425,8 @@ export default function AtelierCanvas({
       <div className="relative h-[330px] sm:h-[440px] lg:h-[470px] w-full flex-1 bg-atelier-bg">
         <Canvas
           shadows
-          dpr={[1, 2]}
+          dpr={[1, 1.75]}
+          frameloop={autoRotate && isStageVisible ? 'always' : 'demand'}
           camera={{ position: [2.45, 1.38, 2.85], fov: 38 }}
           gl={{
             antialias: true,

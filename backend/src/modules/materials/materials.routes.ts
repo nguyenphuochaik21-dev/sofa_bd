@@ -1,8 +1,13 @@
 import { Router } from 'express';
 import { supabaseAdmin } from '../../config/supabase.js';
 import { requireAdmin } from '../../middlewares/authMiddleware.js';
-import { validateBody } from '../../middlewares/validateMiddleware.js';
+import { validateBody, validateUuidParam } from '../../middlewares/validateMiddleware.js';
 import { AppError, asyncHandler, sendSuccess } from '../../types/http.js';
+import {
+  catalogCache,
+  invalidateCatalogCache,
+  setPublicCacheHeaders,
+} from '../../utils/cache.js';
 import {
   createMaterialSchema,
   updateMaterialSchema,
@@ -97,7 +102,16 @@ publicMaterialsRouter.get(
   asyncHandler(async (req, res) => {
     const category = typeof req.query.category === 'string' ? req.query.category : undefined;
     const featuredOnly = req.query.featured === 'true';
+    const cacheKey = `materials:${category || 'all'}:${featuredOnly}`;
+    const cached = catalogCache.get(cacheKey);
+    if (cached) {
+      setPublicCacheHeaders(res);
+      sendSuccess(res, cached);
+      return;
+    }
     const items = await repo.listPublic({ category, featuredOnly });
+    catalogCache.set(cacheKey, items, 60_000);
+    setPublicCacheHeaders(res);
     sendSuccess(res, items);
   })
 );
@@ -118,23 +132,28 @@ adminMaterialsRouter.post(
   validateBody(createMaterialSchema),
   asyncHandler(async (req, res) => {
     const created = await repo.create(req.body as CreateMaterialDto);
+    invalidateCatalogCache();
     sendSuccess(res, created, 201);
   })
 );
 
 adminMaterialsRouter.patch(
   '/:id',
+  validateUuidParam('id'),
   validateBody(updateMaterialSchema),
   asyncHandler(async (req, res) => {
     const updated = await repo.update(String(req.params.id), req.body as UpdateMaterialDto);
+    invalidateCatalogCache();
     sendSuccess(res, updated);
   })
 );
 
 adminMaterialsRouter.delete(
   '/:id',
+  validateUuidParam('id'),
   asyncHandler(async (req, res) => {
     await repo.remove(String(req.params.id));
+    invalidateCatalogCache();
     sendSuccess(res, { deleted: true, id: String(req.params.id) });
   })
 );

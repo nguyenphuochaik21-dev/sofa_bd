@@ -11,81 +11,68 @@ export function TrustAndWorkflowSection({ settings }: TrustAndWorkflowSectionPro
   return (
     <section
       id="tay-nghe"
-      className="bg-atelier-linen py-16 text-atelier-espressoInk sm:py-24"
+      className="bg-atelier-linen py-14 text-atelier-espressoInk sm:py-20"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Craftsman Personal Commitment Header */}
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-7">
-            <p className="text-sm font-semibold text-[#8A4B29]">
-              Bảo chứng tay nghề trực tiếp từ {settings.owner_name}
-            </p>
-            <h2 className="mt-2 font-display text-3xl font-semibold text-atelier-espressoInk sm:text-4xl lg:text-5xl">
-              Làm kỹ từ phần khung khuất mắt trước khi căng tấm da bên ngoài
-            </h2>
-          </div>
-          <div className="lg:col-span-5">
-            <p className="text-base text-[#5A4D44]">
-              {settings.craftsman_bio}
-            </p>
-          </div>
+        {/* Concise Craftsman Commitment Header */}
+        <div className="max-w-3xl">
+          <p className="text-xs sm:text-sm font-semibold text-[#8A4B29]">
+            Cam kết trực tiếp từ {settings.owner_name} • Miễn phí mang quyển mẫu tận nhà
+          </p>
+          <h2 className="mt-1.5 font-display text-3xl font-semibold text-atelier-espressoInk sm:text-4xl">
+            Làm kỹ từ khung sườn bên trong trước khi căng tấm da bên ngoài
+          </h2>
         </div>
 
-        {/* 4 Direct-Workshop Trust Pillars */}
-        <div className="mt-10 sm:mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 sm:gap-5">
+        {/* 4 Scannable Direct-Workshop Pillars */}
+        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {settings.warranty_badges.map((badge, idx) => {
             const Icon = PILLAR_ICONS[idx % PILLAR_ICONS.length];
             return (
               <article
                 key={badge.title}
-                className="flex flex-col rounded-2xl bg-[#FAF6EF] p-6 atelier-panel-light transition-colors hover:border-[#9E5A34]/35"
+                className="flex items-start gap-3.5 rounded-2xl bg-[#FAF6EF] p-5 atelier-panel-light"
               >
-                <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-atelier-bg text-atelier-brass shadow-sm">
-                  <Icon className="h-5 w-5" aria-hidden="true" />
+                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-atelier-bg text-atelier-brass">
+                  <Icon className="h-4 w-4" aria-hidden="true" />
                 </span>
-                <h3 className="mt-4 font-display text-2xl font-semibold text-atelier-espressoInk">
-                  {badge.title}
-                </h3>
-                <p className="mt-2 text-sm text-[#5A4D44]">{badge.description}</p>
+                <div className="min-w-0">
+                  <h3 className="font-display text-xl font-semibold leading-snug text-atelier-espressoInk">
+                    {badge.title}
+                  </h3>
+                  <p className="mt-1 text-xs sm:text-sm leading-relaxed text-[#5A4D44] line-clamp-3">
+                    {badge.description}
+                  </p>
+                </div>
               </article>
             );
           })}
         </div>
 
-        {/* Authentic 4-Step Restoration Sequence (01 -> 04) */}
-        <div className="mt-14 sm:mt-16 rounded-2xl bg-[#EAE2D3]/80 p-6 sm:p-10 stitched-border-dark">
-          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-            <div>
-              <p className="text-sm font-semibold text-[#8A4B29]">
-                Quy trình làm việc minh bạch 4 bước
-              </p>
-              <h3 className="mt-1 font-display text-3xl font-semibold text-atelier-espressoInk sm:text-4xl">
-                Thuận tiện tận nhà tại Bình Dương &amp; các tỉnh lân cận
-              </h3>
-            </div>
-            <p className="inline-flex self-start sm:self-auto items-center rounded-full bg-[#FAF6EF] px-3.5 py-1.5 text-xs font-semibold text-[#8A4B29] border border-[#1C1512]/10">
-              Miễn phí 100% chi phí mang mẫu khảo sát tận nơi
-            </p>
-          </div>
+        {/* Clean 4-Step Horizontal Sequence (01 -> 04) */}
+        <div className="mt-8 rounded-2xl bg-[#EAE2D3]/75 p-5 sm:p-7 stitched-border-dark">
+          <p className="text-xs font-semibold text-[#8A4B29]">
+            Quy trình phục hồi 4 bước gọn nhẹ tại Bình Dương &amp; vùng lân cận
+          </p>
 
-          <ol className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
+          <ol className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {settings.workflow_steps.map((item) => (
               <li
                 key={item.step}
-                className="relative flex flex-col justify-between rounded-xl bg-[#FAF6EF] p-5 atelier-panel-light"
+                className="rounded-xl bg-[#FAF6EF] p-4 atelier-panel-light"
               >
-                <div>
-                  <div className="flex items-center gap-3">
-                    <span className="font-display text-4xl font-bold tabular-nums leading-none text-[#9E5A34]">
-                      {item.step}
-                    </span>
-                    <span className="h-px flex-1 bg-[#9E5A34]/20" aria-hidden="true" />
-                  </div>
-                  <h4 className="mt-3 font-display text-xl font-semibold text-atelier-espressoInk">
-                    {item.title}
-                  </h4>
-                  <p className="mt-2 text-sm text-[#5A4D44]">{item.description}</p>
+                <div className="flex items-center gap-2.5">
+                  <span className="font-display text-3xl font-bold tabular-nums leading-none text-[#9E5A34]">
+                    {item.step}
+                  </span>
+                  <span className="h-px flex-1 bg-[#9E5A34]/20" aria-hidden="true" />
                 </div>
+                <h4 className="mt-2 font-display text-lg font-semibold leading-snug text-atelier-espressoInk">
+                  {item.title}
+                </h4>
+                <p className="mt-1 text-xs leading-relaxed text-[#5A4D44] line-clamp-3">
+                  {item.description}
+                </p>
               </li>
             ))}
           </ol>

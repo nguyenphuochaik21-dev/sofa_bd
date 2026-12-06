@@ -60,13 +60,13 @@ export function AdminOverviewTab({ summary, onOpenQuotesTab }: AdminOverviewTabP
           return (
             <div
               key={card.label}
-              className="rounded-2xl bg-atelier-surface p-5 stitched-border"
+              className="rounded-2xl bg-atelier-surface p-5 atelier-panel"
             >
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-atelier-muted">{card.label}</span>
                 <Icon className={`h-5 w-5 ${card.accent}`} />
               </div>
-              <p className="mt-3 font-display text-4xl font-bold text-atelier-ivory">
+              <p className="mt-3 font-display text-4xl font-bold tabular-nums text-atelier-ivory">
                 {card.value}
               </p>
               <p className="mt-1 text-xs text-atelier-muted">{card.sub}</p>
@@ -76,7 +76,7 @@ export function AdminOverviewTab({ summary, onOpenQuotesTab }: AdminOverviewTabP
       </div>
 
       {/* Recent Quote Leads Table */}
-      <div className="rounded-2xl bg-atelier-surface p-6 stitched-border">
+      <div className="rounded-2xl bg-atelier-surface p-5 sm:p-6 atelier-panel">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-display text-2xl font-semibold text-atelier-ivory">

@@ -24,16 +24,11 @@ export function useCatalogData() {
   const reloadCatalog = useCallback(async () => {
     setIsLoading(true);
     try {
-      const [st, sv, mt, pj] = await Promise.all([
-        publicApi.getSettings(),
-        publicApi.getServices(),
-        publicApi.getMaterials(),
-        publicApi.getProjects(),
-      ]);
-      if (st) setSettings(st);
-      if (sv && sv.length > 0) setServices(sv);
-      if (mt && mt.length > 0) setMaterials(mt);
-      if (pj && pj.length > 0) setProjects(pj);
+      const bundle = await publicApi.getCatalog();
+      if (bundle.settings) setSettings(bundle.settings);
+      if (bundle.services && bundle.services.length > 0) setServices(bundle.services);
+      if (bundle.materials && bundle.materials.length > 0) setMaterials(bundle.materials);
+      if (bundle.projects && bundle.projects.length > 0) setProjects(bundle.projects);
       setIsLiveConnected(true);
     } catch {
       // Keeps fallback craftsmanship catalog seamlessly if API is temporarily offline

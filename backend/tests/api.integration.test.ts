@@ -260,4 +260,29 @@ describe('Bọc Lại Ghế Sofa Bình Dương — Backend REST API Integration 
     expect(delAcc.status).toBe(200);
     expect(delAcc.body.data.deleted).toBe(true);
   });
+
+  it('Enforces pagination meta, PostgREST search sanitization, UUID param validation, and honeypot protection', async () => {
+    // 1. Paginated quotes + comma/parenthesis-safe search
+    const pagedQuotes = await request(app)
+      .get('/api/v1/admin/quotes?page=1&limit=5&search=Thủ, Dầu (Một)')
+      .set('Authorization', `Bearer ${adminAccessToken}`);
+    expect(pagedQuotes.status).toBe(200);
+    expect(pagedQuotes.body.meta).toMatchObject({ page: 1, limit: 5 });
+
+    // 2. Malformed UUID parameter rejected with clean 400 INVALID_ID
+    const badUuid = await request(app)
+      .get('/api/v1/admin/quotes/not-a-valid-uuid')
+      .set('Authorization', `Bearer ${adminAccessToken}`);
+    expect(badUuid.status).toBe(400);
+    expect(badUuid.body.error.code).toBe('INVALID_ID');
+
+    // 3. Honeypot bot submission silently dropped without DB/Storage writes
+    const botRes = await request(app).post('/api/v1/quotes').send({
+      customer_name: 'Spam Bot',
+      phone: '0900000000',
+      website_url: 'https://spam.example.com',
+    });
+    expect(botRes.status).toBe(201);
+    expect(botRes.body.data.lead_code).toMatch(/-0000$/);
+  });
 });

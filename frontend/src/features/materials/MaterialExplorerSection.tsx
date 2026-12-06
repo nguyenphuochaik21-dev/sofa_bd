@@ -23,11 +23,11 @@ const FILTER_CATEGORIES: Array<MaterialCategory | 'all'> = [
 ];
 
 const SPEC_LABELS_VI: Record<string, string> = {
-  thickness_mm: 'Độ dày / Định lượng',
-  abrasion_cycles: 'Độ bền ma sát',
-  water_resistant: 'Khả năng kháng thấm',
-  breathability: 'Độ thoáng khí',
-  pet_friendly: 'Chống trầy thú cưng',
+  thickness_mm: 'Độ dày',
+  abrasion_cycles: 'Độ bền',
+  water_resistant: 'Kháng thấm',
+  breathability: 'Thoáng khí',
+  pet_friendly: 'Chống trầy',
 };
 
 function isLightHex(hex: string): boolean {
@@ -113,58 +113,58 @@ export function MaterialExplorerSection({
   const displayedMacroUrl =
     dyeResult.isSimulated && !showOriginalCompare ? dyeResult.url : baseImageUrl;
 
+  const specEntries = Object.entries(activeMaterial.specs_json ?? {}).slice(0, 4);
+
   return (
-    <section id="chat-lieu" className="border-b brass-hairline bg-atelier-bg py-16 sm:py-24">
+    <section id="chat-lieu" className="border-b brass-hairline bg-atelier-bg py-14 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="max-w-3xl">
-          <p className="text-sm font-medium text-atelier-brass">
-            Quyển mẫu da &amp; vải tuyển chọn trực tiếp
-          </p>
-          <h2 className="mt-2 font-display text-3xl font-semibold text-atelier-ivory sm:text-4xl lg:text-5xl">
-            Chạm mắt vào từng thớ hạt da bò Ý, vi sợi Nappa và sợi nhung tuyết Bỉ
-          </h2>
-          <p className="mt-3 text-base text-atelier-muted">
-            Chọn bất kỳ tông màu nào trong quyển mẫu để xem bề mặt vân hạt chuyển sắc tương ứng, di
-            chuột soi cận cảnh 2.2x và ướm thử trực tiếp lên mô hình ghế 3D 360°.
-          </p>
+        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+          <div className="max-w-xl">
+            <p className="text-xs sm:text-sm font-medium text-atelier-brass">
+              Quyển mẫu da &amp; vải tuyển chọn tại xưởng
+            </p>
+            <h2 className="mt-1.5 font-display text-3xl font-semibold text-atelier-ivory sm:text-4xl">
+              Soi cận cảnh vân hạt &amp; chọn tông màu yêu thích
+            </h2>
+          </div>
+
+          {/* 1-Tap Category Filter Pills */}
+          <div
+            className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 no-scrollbar sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0"
+            role="group"
+            aria-label="Lọc theo nhóm chất liệu"
+          >
+            {FILTER_CATEGORIES.map((cat) => {
+              const isActive = categoryFilter === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => {
+                    setCategoryFilter(cat);
+                    const nextList =
+                      cat === 'all' ? materials : materials.filter((m) => m.category === cat);
+                    if (nextList[0]) {
+                      setSelectedMaterialId(nextList[0].id);
+                      setSelectedSwatchKey('');
+                    }
+                  }}
+                  className={`min-h-[42px] shrink-0 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-medium transition-colors ${
+                    isActive
+                      ? 'bg-atelier-brass text-atelier-bg font-semibold shadow-sm'
+                      : 'bg-atelier-surface text-atelier-muted border brass-hairline hover:border-atelier-brass/50 hover:text-atelier-ivory'
+                  }`}
+                >
+                  {MATERIAL_CATEGORY_LABELS[cat]}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Category Filter Bar — Swipeable single row on mobile, wrapped pills on PC */}
-        <div
-          className="-mx-1 mt-7 flex gap-2 overflow-x-auto px-1 pb-1 no-scrollbar sm:mx-0 sm:mt-8 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0"
-          role="group"
-          aria-label="Lọc theo nhóm chất liệu"
-        >
-          {FILTER_CATEGORIES.map((cat) => {
-            const isActive = categoryFilter === cat;
-            return (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => {
-                  setCategoryFilter(cat);
-                  const nextList =
-                    cat === 'all' ? materials : materials.filter((m) => m.category === cat);
-                  if (nextList[0]) {
-                    setSelectedMaterialId(nextList[0].id);
-                    setSelectedSwatchKey('');
-                  }
-                }}
-                className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-xl px-4 py-2 text-xs sm:text-sm font-medium transition-colors ${
-                  isActive
-                    ? 'bg-atelier-brass text-atelier-bg font-semibold shadow-sm'
-                    : 'bg-atelier-surface text-atelier-muted border brass-hairline hover:border-atelier-brass/50 hover:text-atelier-ivory'
-                }`}
-              >
-                {MATERIAL_CATEGORY_LABELS[cat]}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="mt-8 sm:mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
-          {/* Left Material Collection Selector — Horizontal snap carousel on mobile, vertical ledger on PC */}
-          <div className="-mx-1 flex gap-3 overflow-x-auto snap-x snap-mandatory px-1 pb-2 no-scrollbar lg:mx-0 lg:col-span-4 lg:block lg:space-y-3 lg:overflow-visible lg:px-0 lg:pb-0">
+        <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-7">
+          {/* Left Material Collection Selector — Horizontal snap strip on mobile, compact list on PC */}
+          <div className="-mx-1 flex gap-3 overflow-x-auto snap-x snap-mandatory px-1 pb-2 no-scrollbar lg:mx-0 lg:col-span-4 lg:block lg:space-y-2.5 lg:overflow-visible lg:px-0 lg:pb-0">
             {filtered.map((mat) => {
               const isChosen = mat.id === activeMaterial.id;
               const matSwatches = resolveSwatches(mat);
@@ -180,42 +180,29 @@ export function MaterialExplorerSection({
                     setSelectedMaterialId(mat.id);
                     setSelectedSwatchKey('');
                   }}
-                  className={`w-[276px] sm:w-[300px] shrink-0 snap-start rounded-2xl p-4 text-left transition-colors lg:w-full ${
+                  className={`w-[264px] sm:w-[290px] shrink-0 snap-start rounded-2xl p-3.5 text-left transition-colors lg:w-full ${
                     isChosen
                       ? 'bg-atelier-elevated border-2 border-atelier-brass shadow-atelierCard'
                       : 'bg-atelier-surface atelier-panel hover:border-atelier-brass/50'
                   }`}
                 >
-                  <div className="flex items-start justify-between gap-2.5">
-                    <div className="flex min-w-0 items-start gap-3">
+                  <div className="flex items-center justify-between gap-2.5">
+                    <div className="flex min-w-0 items-center gap-3">
                       <span
-                        className="mt-0.5 h-10 w-10 shrink-0 rounded-full border-2 border-white/25 shadow-inner transition-colors"
+                        className="h-9 w-9 shrink-0 rounded-full border-2 border-white/25 shadow-inner transition-colors"
                         style={{ backgroundColor: previewHex }}
                       />
                       <div className="min-w-0">
-                        <p className="font-display text-lg sm:text-xl font-semibold leading-snug text-atelier-ivory">
+                        <p className="truncate font-display text-lg font-semibold leading-snug text-atelier-ivory">
                           {mat.name_vi}
                         </p>
-                        <p className="mt-0.5 truncate text-xs text-atelier-muted">{mat.origin_vi}</p>
-                        {/* Mini swatch fan showing all available colors in this collection */}
-                        <div className="mt-2.5 flex items-center gap-2">
-                          <div className="flex -space-x-1.5" aria-hidden="true">
-                            {matSwatches.slice(0, 6).map((sw) => (
-                              <span
-                                key={`${mat.id}-${sw.code}-${sw.hex}`}
-                                className="h-4 w-4 rounded-full border border-atelier-bg ring-1 ring-white/20"
-                                style={{ backgroundColor: sw.hex }}
-                              />
-                            ))}
-                          </div>
-                          <span className="text-[11px] font-medium text-atelier-brass">
-                            {matSwatches.length} tông màu
-                          </span>
-                        </div>
+                        <p className="truncate text-xs text-atelier-muted">
+                          {mat.origin_vi} • {matSwatches.length} màu
+                        </p>
                       </div>
                     </div>
                     <span className="shrink-0 rounded-md bg-atelier-bg px-2 py-1 text-[11px] font-medium text-atelier-brass border brass-hairline">
-                      {mat.warranty_months}T BH
+                      {mat.warranty_months}T
                     </span>
                   </div>
                 </button>
@@ -223,15 +210,13 @@ export function MaterialExplorerSection({
             })}
           </div>
 
-          {/* Right Macro Loupe & Swatch Spec Sheet (8 cols) */}
-          <div className="rounded-2xl bg-atelier-surface p-5 sm:p-8 stitched-border lg:col-span-8">
-            {/* Top Tier: Macro Loupe (6 cols) + Technical Spec Sheet (6 cols) */}
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
-              {/* Optical Macro Texture Inspector — Unobstructed grain surface */}
+          {/* Right Macro Loupe & Clean Swatch Picker (8 cols) */}
+          <div className="rounded-2xl bg-atelier-surface p-5 sm:p-7 stitched-border lg:col-span-8">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-12 md:items-center">
+              {/* Macro Loupe Frame */}
               <div className="md:col-span-6">
-                {/* Transparency Status & Original Photo Compare Header Bar (Outside image so grain stays 100% clear) */}
-                <div className="mb-2.5 flex items-center justify-between gap-1.5">
-                  <span className="inline-flex min-w-0 items-center gap-1.5 rounded-lg border brass-hairline bg-atelier-bg/90 px-2 py-1 sm:px-2.5 text-[10.5px] sm:text-[11px] font-medium text-atelier-ivory">
+                <div className="mb-2 flex items-center justify-between gap-1.5">
+                  <span className="inline-flex min-w-0 items-center gap-1.5 rounded-lg border brass-hairline bg-atelier-bg/90 px-2.5 py-1 text-[10.5px] sm:text-[11px] font-medium text-atelier-ivory">
                     <span
                       className={`h-2 w-2 shrink-0 rounded-full ${
                         !dyeResult.isSimulated || showOriginalCompare
@@ -252,7 +237,7 @@ export function MaterialExplorerSection({
                     <button
                       type="button"
                       onClick={() => setShowOriginalCompare((prev) => !prev)}
-                      className="inline-flex min-h-[30px] shrink-0 items-center gap-1 rounded-lg border border-atelier-brass/55 bg-atelier-bg px-2 py-1 sm:px-2.5 text-[10.5px] sm:text-[11px] font-semibold text-atelier-brass hover:border-atelier-brass transition-colors"
+                      className="inline-flex min-h-[30px] shrink-0 items-center gap-1 rounded-lg border border-atelier-brass/55 bg-atelier-bg px-2.5 py-1 text-[10.5px] sm:text-[11px] font-semibold text-atelier-brass hover:border-atelier-brass transition-colors"
                     >
                       {showOriginalCompare ? (
                         <>
@@ -272,8 +257,8 @@ export function MaterialExplorerSection({
                 <div
                   onClick={() =>
                     setZoomPos((prev) => ({
-                      x: prev.active ? 50 : 50,
-                      y: prev.active ? 50 : 50,
+                      x: 50,
+                      y: 50,
                       active: !prev.active,
                     }))
                   }
@@ -293,6 +278,8 @@ export function MaterialExplorerSection({
                   <img
                     src={displayedMacroUrl}
                     alt={`Cận cảnh bề mặt ${activeMaterial.name_vi} — màu ${activeSwatch.name_vi}`}
+                    loading="lazy"
+                    decoding="async"
                     style={
                       zoomPos.active
                         ? {
@@ -304,8 +291,7 @@ export function MaterialExplorerSection({
                     className="h-full w-full object-cover transition-transform duration-150"
                   />
 
-                  {/* Compact Bottom Active Color & Zoom Hint Bar */}
-                  <div className="pointer-events-none absolute inset-x-2.5 bottom-2.5 flex items-center justify-between gap-2 rounded-lg border brass-hairline bg-atelier-bg/90 px-3 py-1.5 text-xs backdrop-blur-sm shadow-sm">
+                  <div className="pointer-events-none absolute inset-x-2.5 bottom-2.5 flex items-center justify-between gap-2 rounded-lg border brass-hairline bg-atelier-bg/90 px-3 py-1.5 text-xs backdrop-blur-sm">
                     <span className="flex min-w-0 items-center gap-2 font-medium text-atelier-ivory">
                       <span
                         className="h-3.5 w-3.5 shrink-0 rounded-full border border-white/35"
@@ -315,49 +301,55 @@ export function MaterialExplorerSection({
                     </span>
                     <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-medium text-atelier-brass">
                       <Search className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>{zoomPos.active ? 'Đang soi 2.2x' : 'Soi vân 2.2x'}</span>
+                      <span>{zoomPos.active ? 'Đang soi 2.2x' : 'Soi 2.2x'}</span>
                     </span>
                   </div>
                 </div>
               </div>
 
-              {/* Material Overview & Technical Specification Table */}
-              <div className="flex flex-col justify-between md:col-span-6">
-                <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-atelier-brass">
-                      Mã dòng: {activeMaterial.code}
-                    </span>
-                    <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-xs font-medium text-emerald-300">
-                      {activeMaterial.in_stock ? 'Sẵn mẫu tại xưởng' : 'Đặt nhập theo yêu cầu'}
-                    </span>
-                  </div>
-
-                  <h3 className="mt-2 font-display text-2xl font-semibold text-atelier-ivory sm:text-3xl">
-                    {activeMaterial.name_vi}
-                  </h3>
-                  <p className="mt-1 text-xs font-medium text-atelier-brass">
-                    Tông đang xem: {activeSwatch.name_vi} ({activeSwatch.hex.toUpperCase()})
-                  </p>
-                  <p className="mt-2.5 text-sm text-atelier-muted">{activeMaterial.description_vi}</p>
+              {/* Clean Summary + Compact Pill Specs (No heavy spreadsheet clutter) */}
+              <div className="md:col-span-6">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-mono text-xs font-semibold text-atelier-brass">
+                    {activeMaterial.code}
+                  </span>
+                  <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-medium text-emerald-300">
+                    {activeMaterial.in_stock !== false ? 'Sẵn mẫu tại xưởng' : 'Đặt nhập riêng'}
+                  </span>
                 </div>
 
-                <dl className="mt-4 divide-y divide-white/10 rounded-xl border brass-hairline bg-atelier-bg/80 px-4 py-1.5 text-xs">
-                  {Object.entries(activeMaterial.specs_json ?? {}).map(([k, val]) => (
-                    <div key={k} className="flex items-center justify-between gap-3 py-2">
-                      <dt className="text-atelier-muted">{SPEC_LABELS_VI[k] ?? k}</dt>
-                      <dd className="text-right font-semibold text-atelier-ivory">{val}</dd>
-                    </div>
-                  ))}
-                </dl>
+                <h3 className="mt-2 font-display text-2xl font-semibold text-atelier-ivory sm:text-[1.75rem]">
+                  {activeMaterial.name_vi}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-atelier-muted line-clamp-3">
+                  {activeMaterial.description_vi}
+                </p>
+
+                {specEntries.length > 0 && (
+                  <div className="mt-4 grid grid-cols-2 gap-2">
+                    {specEntries.map(([k, val]) => (
+                      <div
+                        key={k}
+                        className="rounded-xl border brass-hairline bg-atelier-bg/80 px-3 py-2 text-xs"
+                      >
+                        <span className="block text-[11px] text-atelier-muted">
+                          {SPEC_LABELS_VI[k] ?? k}
+                        </span>
+                        <strong className="mt-0.5 block truncate font-semibold text-atelier-ivory">
+                          {val}
+                        </strong>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
 
-            {/* Bottom Tier: Full-Width Labeled Swatch Grid, Craftsmanship Honesty Note & Balanced CTAs */}
-            <div className="mt-6 border-t brass-hairline pt-5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
+            {/* Interactive Swatches & Concise Action Bar */}
+            <div className="mt-5 border-t brass-hairline pt-5">
+              <div className="flex items-center justify-between gap-2">
                 <p className="text-xs font-medium text-atelier-muted">
-                  Bảng màu thuộc sẵn có ({swatches.length} tông màu):
+                  Chọn tông màu ({swatches.length} màu sẵn có):
                 </p>
                 {activeSwatch.code && (
                   <span className="font-mono text-[11px] text-atelier-brass">
@@ -367,7 +359,7 @@ export function MaterialExplorerSection({
               </div>
 
               <div
-                className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3"
+                className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3"
                 role="radiogroup"
                 aria-label={`Chọn màu cho ${activeMaterial.name_vi}`}
               >
@@ -384,9 +376,9 @@ export function MaterialExplorerSection({
                       role="radio"
                       aria-checked={isSwActive}
                       onClick={() => setSelectedSwatchKey(swKey)}
-                      className={`flex min-h-[48px] items-center gap-2.5 rounded-xl px-3 py-2 text-left transition-colors ${
+                      className={`flex min-h-[46px] items-center gap-2.5 rounded-xl px-3 py-2 text-left transition-colors ${
                         isSwActive
-                          ? 'bg-atelier-elevated border-2 border-atelier-brass text-atelier-ivory shadow-sm'
+                          ? 'bg-atelier-elevated border-2 border-atelier-brass text-atelier-ivory'
                           : 'bg-atelier-bg/80 border brass-hairline text-atelier-muted hover:border-atelier-brass/50 hover:text-atelier-ivory'
                       }`}
                     >
@@ -404,43 +396,29 @@ export function MaterialExplorerSection({
                         )}
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-xs font-semibold leading-tight text-atelier-ivory">
+                        <span className="block truncate text-xs font-semibold text-atelier-ivory">
                           {sw.name_vi}
                         </span>
-                        {sw.code && (
-                          <span className="mt-0.5 block font-mono text-[10px] leading-none text-atelier-muted">
-                            {sw.code}
-                          </span>
-                        )}
                       </span>
                     </button>
                   );
                 })}
               </div>
 
-              {/* Clear Craftsman Explanation Note */}
-              <div className="mt-4 flex items-start gap-2.5 rounded-xl border brass-hairline bg-atelier-bg/80 p-3.5 text-xs leading-relaxed text-atelier-muted">
-                <BookOpenCheck
-                  className="mt-0.5 h-4 w-4 shrink-0 text-atelier-brass"
-                  aria-hidden="true"
-                />
-                <p>
-                  <strong className="font-semibold text-atelier-ivory">
-                    Chú thích mẫu màu:
-                  </strong>{' '}
-                  Ảnh cận cảnh giữ nguyên 100% vân hạt &amp; mũi khâu của dòng chất liệu, kết hợp
-                  mô phỏng sắc độ theo tông màu bạn chọn (bấm{' '}
-                  <span className="text-atelier-brass font-medium">Ướm thử lên ghế 3D</span> để
-                  xem dáng tổng thể). Vì màn hình có thể lệch màu nhẹ 5–10%, Mr. Thuận luôn mang
-                  quyển mẫu thật đến tận nhà miễn phí để bạn chạm tay đối chiếu.
-                </p>
-              </div>
+              <p className="mt-3.5 flex items-center gap-2 text-xs text-atelier-muted">
+                <BookOpenCheck className="h-4 w-4 shrink-0 text-atelier-brass" aria-hidden="true" />
+                <span>
+                  <strong className="font-semibold text-atelier-ivory">Chú thích mẫu màu:</strong>{' '}
+                  Giữ nguyên 100% vân thật mô phỏng theo tông chọn — Mr. Thuận mang quyển mẫu thật
+                  đến tận nhà đối chiếu miễn phí.
+                </span>
+              </p>
 
-              <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+              <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
                 <button
                   type="button"
                   onClick={() => onPreviewMaterialIn3d(activeMaterial, activeSwatch)}
-                  className="inline-flex flex-1 min-h-[48px] items-center justify-center gap-2 rounded-xl bg-atelier-brass px-4 py-2.5 text-sm font-semibold text-atelier-bg hover:bg-[#d6b47c] transition-colors"
+                  className="inline-flex flex-1 min-h-[46px] items-center justify-center gap-2 rounded-xl bg-atelier-brass px-4 py-2.5 text-sm font-semibold text-atelier-bg hover:bg-[#d6b47c] transition-colors"
                 >
                   <Box className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>Ướm thử mẫu {activeSwatch.name_vi} lên ghế 3D</span>
@@ -448,9 +426,9 @@ export function MaterialExplorerSection({
                 <button
                   type="button"
                   onClick={() => onSelectMaterialForQuote(activeMaterial, activeSwatch)}
-                  className="inline-flex flex-1 min-h-[48px] items-center justify-center rounded-xl border brass-hairline bg-atelier-bg px-4 py-2.5 text-sm font-medium text-atelier-ivory hover:border-atelier-brass transition-colors"
+                  className="inline-flex min-h-[46px] items-center justify-center rounded-xl border brass-hairline bg-atelier-bg px-4 py-2.5 text-sm font-medium text-atelier-ivory hover:border-atelier-brass transition-colors"
                 >
-                  Yêu cầu Mr. Thuận mang mẫu {activeSwatch.name_vi} đến tận nhà
+                  Mang mẫu này tư vấn tận nhà
                 </button>
               </div>
             </div>

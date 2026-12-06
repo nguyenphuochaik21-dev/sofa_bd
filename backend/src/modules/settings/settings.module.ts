@@ -4,6 +4,11 @@ import { supabaseAdmin } from '../../config/supabase.js';
 import { requireAdmin } from '../../middlewares/authMiddleware.js';
 import { validateBody } from '../../middlewares/validateMiddleware.js';
 import { AppError, asyncHandler, sendSuccess } from '../../types/http.js';
+import {
+  catalogCache,
+  invalidateCatalogCache,
+  setPublicCacheHeaders,
+} from '../../utils/cache.js';
 
 export const hotlineSchema = z.object({
   number: z.string().min(8, 'Số điện thoại tối thiểu 8 chữ số.'),
@@ -68,7 +73,16 @@ export const publicSettingsRouter = Router();
 publicSettingsRouter.get(
   '/',
   asyncHandler(async (_req, res) => {
+    const cacheKey = 'settings:singleton';
+    const cached = catalogCache.get(cacheKey);
+    if (cached) {
+      setPublicCacheHeaders(res);
+      sendSuccess(res, cached);
+      return;
+    }
     const settings = await repo.getSingleton();
+    catalogCache.set(cacheKey, settings, 60_000);
+    setPublicCacheHeaders(res);
     sendSuccess(res, settings);
   })
 );
@@ -80,6 +94,7 @@ adminSettingsRouter.put(
   validateBody(updateSiteSettingsSchema),
   asyncHandler(async (req, res) => {
     const updated = await repo.updateSingleton(req.body as UpdateSiteSettingsDto);
+    invalidateCatalogCache();
     sendSuccess(res, updated);
   })
 );

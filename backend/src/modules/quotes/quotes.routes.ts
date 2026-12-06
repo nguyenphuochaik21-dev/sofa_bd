@@ -3,12 +3,14 @@ import { Router } from 'express';
 import {
   BUCKETS,
   createSignedQuotePhotoUrls,
+  evictSignedQuotePhotoUrls,
+  hydrateBatchQuoteSignedUrls,
   supabaseAdmin,
 } from '../../config/supabase.js';
 import { requireAdmin } from '../../middlewares/authMiddleware.js';
 import { quoteSubmissionLimiter } from '../../middlewares/rateLimitMiddleware.js';
 import { detectSafeExtension, uploadQuotePhotos } from '../../middlewares/uploadMiddleware.js';
-import { validateBody } from '../../middlewares/validateMiddleware.js';
+import { validateBody, validateUuidParam } from '../../middlewares/validateMiddleware.js';
 import { AppError, asyncHandler, sendSuccess } from '../../types/http.js';
 import {
   createQuoteSchema,
@@ -71,6 +73,25 @@ publicQuotesRouter.post(
   uploadQuotePhotos,
   asyncHandler(async (req, res) => {
     const parsed = createQuoteSchema.parse(req.body) as CreateQuoteDto;
+
+    // Silent anti-spam honeypot trap: drop automated bot submissions without DB/Storage writes
+    if (parsed.website_url && parsed.website_url.trim().length > 0) {
+      sendSuccess(
+        res,
+        {
+          id: crypto.randomUUID(),
+          lead_code: `BG-${new Date().getFullYear()}-0000`,
+          customer_name: parsed.customer_name,
+          phone: parsed.phone,
+          status: 'new',
+          uploaded_photos_count: 0,
+          created_at: new Date().toISOString(),
+        },
+        201
+      );
+      return;
+    }
+
     const files = (req.files as Express.Multer.File[] | undefined) ?? [];
     const photoPaths = await uploadCustomerChairPhotos(files);
 
@@ -127,34 +148,48 @@ adminQuotesRouter.get(
   asyncHandler(async (req, res) => {
     const status = typeof req.query.status === 'string' ? req.query.status : undefined;
     const search = typeof req.query.search === 'string' ? req.query.search.trim() : undefined;
+    const page = Math.max(1, Number.parseInt(String(req.query.page ?? '1'), 10) || 1);
+    const limit = Math.min(50, Math.max(1, Number.parseInt(String(req.query.limit ?? '20'), 10) || 20));
+    const from = (page - 1) * limit;
+    const to = from + limit - 1;
 
     let query = supabaseAdmin
       .from('quote_requests')
-      .select(QUOTE_RELATIONS_SELECT)
+      .select(QUOTE_RELATIONS_SELECT, { count: 'exact' })
       .order('created_at', { ascending: false });
 
     if (status && status !== 'all') {
       query = query.eq('status', status);
     }
     if (search) {
-      const escaped = search.replace(/[%_]/g, '');
-      query = query.or(
-        `customer_name.ilike.%${escaped}%,phone.ilike.%${escaped}%,lead_code.ilike.%${escaped}%,address_area.ilike.%${escaped}%`
-      );
+      // Strip PostgREST wildcard and logical delimiter characters (%, _, ,, (, ))
+      const escaped = search.replace(/[%_,()]/g, ' ').trim().slice(0, 80);
+      if (escaped.length > 0) {
+        query = query.or(
+          `customer_name.ilike.%${escaped}%,phone.ilike.%${escaped}%,lead_code.ilike.%${escaped}%,address_area.ilike.%${escaped}%`
+        );
+      }
     }
 
-    const { data, error } = await query;
+    const { data, count, error } = await query.range(from, to);
     if (error) {
       throw new AppError(500, 'ADMIN_QUOTES_FETCH_FAILED', error.message);
     }
 
-    const hydrated = await Promise.all((data ?? []).map((row) => hydrateSignedUrls(row)));
-    sendSuccess(res, hydrated);
+    const hydrated = await hydrateBatchQuoteSignedUrls(data ?? []);
+    const total = count ?? hydrated.length;
+    sendSuccess(res, hydrated, 200, {
+      page,
+      limit,
+      total,
+      totalPages: Math.max(1, Math.ceil(total / limit)),
+    });
   })
 );
 
 adminQuotesRouter.get(
   '/:id',
+  validateUuidParam('id'),
   asyncHandler(async (req, res) => {
     const { data, error } = await supabaseAdmin
       .from('quote_requests')
@@ -176,6 +211,7 @@ adminQuotesRouter.get(
 
 adminQuotesRouter.patch(
   '/:id',
+  validateUuidParam('id'),
   validateBody(updateQuoteAdminSchema),
   asyncHandler(async (req, res) => {
     const body = req.body as UpdateQuoteAdminDto;
@@ -203,6 +239,7 @@ adminQuotesRouter.patch(
 
 adminQuotesRouter.delete(
   '/:id',
+  validateUuidParam('id'),
   asyncHandler(async (req, res) => {
     const id = String(req.params.id);
     const { data: existing } = await supabaseAdmin
@@ -217,6 +254,7 @@ adminQuotesRouter.delete(
     }
 
     if (existing?.photo_paths && existing.photo_paths.length > 0) {
+      evictSignedQuotePhotoUrls(existing.photo_paths);
       await supabaseAdmin.storage.from(BUCKETS.QUOTE_UPLOADS).remove(existing.photo_paths);
     }
 

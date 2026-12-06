@@ -3,7 +3,8 @@ import { Router } from 'express';
 import { env } from '../../config/env.js';
 import { supabaseAdmin } from '../../config/supabase.js';
 import { requireAdmin } from '../../middlewares/authMiddleware.js';
-import { validateBody } from '../../middlewares/validateMiddleware.js';
+import { adminSensitiveLimiter } from '../../middlewares/rateLimitMiddleware.js';
+import { validateBody, validateUuidParam } from '../../middlewares/validateMiddleware.js';
 import { AppError, asyncHandler, sendSuccess } from '../../types/http.js';
 import {
   changeMyPasswordSchema,
@@ -54,6 +55,7 @@ adminAccountsRouter.get(
  */
 adminAccountsRouter.post(
   '/change-password',
+  adminSensitiveLimiter,
   validateBody(changeMyPasswordSchema),
   asyncHandler(async (req, res) => {
     const currentAdmin = req.admin!;
@@ -116,6 +118,7 @@ adminAccountsRouter.post(
  */
 adminAccountsRouter.post(
   '/',
+  adminSensitiveLimiter,
   requireOwner,
   validateBody(createAdminAccountSchema),
   asyncHandler(async (req, res) => {
@@ -211,7 +214,9 @@ adminAccountsRouter.post(
  */
 adminAccountsRouter.patch(
   '/:id',
+  adminSensitiveLimiter,
   requireOwner,
+  validateUuidParam('id'),
   validateBody(updateAdminAccountSchema),
   asyncHandler(async (req, res) => {
     const targetId = String(req.params.id);
@@ -292,7 +297,9 @@ adminAccountsRouter.patch(
  */
 adminAccountsRouter.delete(
   '/:id',
+  adminSensitiveLimiter,
   requireOwner,
+  validateUuidParam('id'),
   asyncHandler(async (req, res) => {
     const targetId = String(req.params.id);
     const currentAdmin = req.admin!;

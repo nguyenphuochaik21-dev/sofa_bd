@@ -31,11 +31,15 @@ export const corsOptions: CorsOptionsDelegate<Request> = (req, callback) => {
   const forwardedHost = req.header('x-forwarded-host')?.split(',')[0]?.trim() || req.get('host');
   const sameHostOrigin = forwardedHost ? `${forwardedProto}://${forwardedHost}` : '';
 
+  const isProjectVercelPreview =
+    Boolean(process.env.VERCEL) &&
+    /^https:\/\/sofa[-_]?bd[a-z0-9-]*\.vercel\.app$/i.test(origin);
+
   const isAllowed =
     origin === sameHostOrigin ||
     staticAllowedOrigins.has(origin) ||
     /^http:\/\/(localhost|127\.0\.0\.1):\d+$/i.test(origin) ||
-    (Boolean(process.env.VERCEL) && /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(origin));
+    isProjectVercelPreview;
 
   if (isAllowed) {
     callback(null, {

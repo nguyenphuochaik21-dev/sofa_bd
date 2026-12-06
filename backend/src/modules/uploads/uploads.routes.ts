@@ -3,6 +3,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { BUCKETS, supabaseAdmin } from '../../config/supabase.js';
 import { requireAdmin } from '../../middlewares/authMiddleware.js';
+import { adminUploadLimiter } from '../../middlewares/rateLimitMiddleware.js';
 import { detectSafeExtension, uploadAdminMedia } from '../../middlewares/uploadMiddleware.js';
 import { AppError, asyncHandler, sendSuccess } from '../../types/http.js';
 
@@ -15,6 +16,7 @@ adminUploadsRouter.use(requireAdmin);
 
 adminUploadsRouter.post(
   '/',
+  adminUploadLimiter,
   uploadAdminMedia,
   asyncHandler(async (req, res) => {
     if (!req.file) {

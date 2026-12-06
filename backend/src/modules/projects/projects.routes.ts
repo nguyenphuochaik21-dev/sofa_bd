@@ -1,8 +1,13 @@
 import { Router } from 'express';
 import { supabaseAdmin } from '../../config/supabase.js';
 import { requireAdmin } from '../../middlewares/authMiddleware.js';
-import { validateBody } from '../../middlewares/validateMiddleware.js';
+import { validateBody, validateUuidParam } from '../../middlewares/validateMiddleware.js';
 import { AppError, asyncHandler, sendSuccess } from '../../types/http.js';
+import {
+  catalogCache,
+  invalidateCatalogCache,
+  setPublicCacheHeaders,
+} from '../../utils/cache.js';
 import { slugifyVi } from '../../utils/slugifyVi.js';
 import {
   createProjectSchema,
@@ -147,7 +152,7 @@ export const publicProjectsRouter = Router();
 publicProjectsRouter.get(
   '/',
   asyncHandler(async (req, res) => {
-    const projects = await repo.listPublic({
+    const filters = {
       serviceCategoryId:
         typeof req.query.serviceCategoryId === 'string' ? req.query.serviceCategoryId : undefined,
       serviceSlug: typeof req.query.serviceSlug === 'string' ? req.query.serviceSlug : undefined,
@@ -155,7 +160,17 @@ publicProjectsRouter.get(
         typeof req.query.materialCategory === 'string' ? req.query.materialCategory : undefined,
       style: typeof req.query.style === 'string' ? req.query.style : undefined,
       beforeAfterOnly: req.query.beforeAfterOnly === 'true',
-    });
+    };
+    const cacheKey = `projects:${JSON.stringify(filters)}`;
+    const cached = catalogCache.get(cacheKey);
+    if (cached) {
+      setPublicCacheHeaders(res);
+      sendSuccess(res, cached);
+      return;
+    }
+    const projects = await repo.listPublic(filters);
+    catalogCache.set(cacheKey, projects, 60_000);
+    setPublicCacheHeaders(res);
     sendSuccess(res, projects);
   })
 );
@@ -186,12 +201,14 @@ adminProjectsRouter.post(
     const body = req.body as CreateProjectDto;
     const slug = body.slug && body.slug.trim() ? slugifyVi(body.slug) : slugifyVi(body.title_vi);
     const created = await repo.create({ ...body, slug });
+    invalidateCatalogCache();
     sendSuccess(res, created, 201);
   })
 );
 
 adminProjectsRouter.patch(
   '/:id',
+  validateUuidParam('id'),
   validateBody(updateProjectSchema),
   asyncHandler(async (req, res) => {
     const body = req.body as UpdateProjectDto;
@@ -200,14 +217,17 @@ adminProjectsRouter.patch(
       ...(body.slug ? { slug: slugifyVi(body.slug) } : {}),
     };
     const updated = await repo.update(String(req.params.id), payload);
+    invalidateCatalogCache();
     sendSuccess(res, updated);
   })
 );
 
 adminProjectsRouter.delete(
   '/:id',
+  validateUuidParam('id'),
   asyncHandler(async (req, res) => {
     await repo.remove(String(req.params.id));
+    invalidateCatalogCache();
     sendSuccess(res, { deleted: true, id: String(req.params.id) });
   })
 );

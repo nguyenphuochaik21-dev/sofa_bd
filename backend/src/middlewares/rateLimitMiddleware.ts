@@ -33,3 +33,34 @@ export const quoteSubmissionLimiter = rateLimit({
     },
   },
 });
+
+export const adminSensitiveLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 12,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  skip: skipInTest,
+  message: {
+    success: false,
+    error: {
+      code: 'ADMIN_RATE_LIMITED',
+      message:
+        'Quá nhiều yêu cầu bảo mật liên tiếp. Vui lòng đợi vài phút trước khi thử lại.',
+    },
+  },
+});
+
+export const adminUploadLimiter = rateLimit({
+  windowMs: 10 * 60 * 1000,
+  limit: 40,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  skip: skipInTest,
+  message: {
+    success: false,
+    error: {
+      code: 'UPLOAD_RATE_LIMITED',
+      message: 'Tốc độ tải tệp vượt quá giới hạn bảo vệ. Vui lòng đợi ít phút.',
+    },
+  },
+});

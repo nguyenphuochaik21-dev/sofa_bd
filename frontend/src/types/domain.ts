@@ -238,6 +238,20 @@ export interface AdminQuoteItem {
   } | null;
 }
 
+export interface PaginationMeta {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+
+export interface CatalogBootstrapPayload {
+  settings: SiteSettings;
+  services: ServiceCategory[];
+  materials: MaterialItem[];
+  projects: PortfolioProject[];
+}
+
 export type AdminRole = 'owner' | 'admin' | 'staff';
 
 export interface AdminAccountItem {

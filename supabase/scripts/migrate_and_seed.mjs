@@ -66,6 +66,10 @@ async function run() {
         path.join(rootDir, 'supabase', 'migrations', '002_rls_and_storage_policies.sql'),
         'utf8'
       );
+      const perfIndexesSql = fs.readFileSync(
+        path.join(rootDir, 'supabase', 'migrations', '003_performance_indexes.sql'),
+        'utf8'
+      );
       const seedSql = fs.readFileSync(
         path.join(rootDir, 'supabase', 'seed', 'seed_data.sql'),
         'utf8'
@@ -74,8 +78,9 @@ async function run() {
       console.log('[2/5] Applying 001_initial_schema.sql...');
       await client.query(schemaSql);
 
-      console.log('[3/5] Applying 002_rls_and_storage_policies.sql...');
+      console.log('[3/5] Applying 002_rls_and_storage_policies.sql & 003_performance_indexes.sql...');
       await client.query(rlsSql);
+      await client.query(perfIndexesSql);
 
       console.log('[4/5] Ensuring Storage buckets via Supabase Storage API & seeding catalog...');
       const bucketsToEnsure = [

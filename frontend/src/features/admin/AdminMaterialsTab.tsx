@@ -1,8 +1,9 @@
-import { Edit3, ImageUp, Loader2, Plus, Trash2 } from 'lucide-react';
+import { Edit3, ImageUp, Loader2, Plus, Trash2, X } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { adminApi } from '../../services/apiClient';
 import type { MaterialCategory, MaterialItem, PbrConfig, SwatchOption } from '../../types/domain';
 import { MATERIAL_CATEGORY_LABELS } from '../../utils/format';
+import { compressImageForUpload } from '../../utils/imageCompressor';
 
 interface AdminMaterialsTabProps {
   onChanged: () => void;
@@ -44,6 +45,15 @@ export function AdminMaterialsTab({ onChanged }: AdminMaterialsTabProps) {
   useEffect(() => {
     void loadMaterials();
   }, [loadMaterials]);
+
+  useEffect(() => {
+    if (!editingId) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setEditingId(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [editingId]);
 
   const startCreate = () => {
     setEditingId('new');
@@ -91,7 +101,8 @@ export function AdminMaterialsTab({ onChanged }: AdminMaterialsTabProps) {
     if (!file) return;
     setUploading(true);
     try {
-      const res = await adminApi.uploadMedia(file, 'materials');
+      const compressed = await compressImageForUpload(file, { maxDimension: 1600, quality: 0.85 });
+      const res = await adminApi.uploadMedia(compressed, 'materials');
       setSwatchImageUrl(res.publicUrl);
     } finally {
       setUploading(false);
@@ -184,13 +195,31 @@ export function AdminMaterialsTab({ onChanged }: AdminMaterialsTabProps) {
       </div>
 
       {editingId && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Hộp thoại chỉnh sửa chất liệu"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+          onClick={() => setEditingId(null)}
+        >
         <form
           onSubmit={handleSave}
-          className="rounded-2xl bg-atelier-surface p-6 stitched-border space-y-4"
+          onClick={(e) => e.stopPropagation()}
+          className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-atelier-surface p-6 sm:p-7 shadow-atelier stitched-border space-y-4"
         >
-          <h3 className="font-display text-2xl font-semibold text-atelier-brass">
-            {editingId === 'new' ? 'Thêm bộ sưu tập chất liệu mới' : 'Chỉnh sửa thông số chất liệu'}
-          </h3>
+          <div className="flex items-center justify-between gap-3 border-b brass-hairline pb-3">
+            <h3 className="font-display text-2xl font-semibold text-atelier-brass">
+              {editingId === 'new' ? 'Thêm bộ sưu tập chất liệu mới' : 'Chỉnh sửa thông số chất liệu'}
+            </h3>
+            <button
+              type="button"
+              onClick={() => setEditingId(null)}
+              aria-label="Đóng hộp thoại chất liệu"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border brass-hairline bg-atelier-bg text-atelier-ivory"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
             <div>
@@ -492,6 +521,7 @@ export function AdminMaterialsTab({ onChanged }: AdminMaterialsTabProps) {
             </button>
           </div>
         </form>
+        </div>
       )}
 
       {loading ? (
@@ -501,7 +531,7 @@ export function AdminMaterialsTab({ onChanged }: AdminMaterialsTabProps) {
           {materials.map((mat) => (
             <div
               key={mat.id}
-              className="flex flex-col justify-between rounded-2xl bg-atelier-surface p-5 stitched-border"
+              className="flex flex-col justify-between rounded-2xl bg-atelier-surface p-5 atelier-panel"
             >
               <div className="flex gap-4">
                 <img

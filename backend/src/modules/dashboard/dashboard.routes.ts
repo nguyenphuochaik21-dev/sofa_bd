@@ -1,19 +1,62 @@
 import { Router } from 'express';
-import { createSignedQuotePhotoUrls, supabaseAdmin } from '../../config/supabase.js';
+import { hydrateBatchQuoteSignedUrls, supabaseAdmin } from '../../config/supabase.js';
 import { requireAdmin } from '../../middlewares/authMiddleware.js';
 import { AppError, asyncHandler, sendSuccess } from '../../types/http.js';
 
 export const adminDashboardRouter = Router();
 adminDashboardRouter.use(requireAdmin);
 
+function countQuoteStatus(status?: string) {
+  let q = supabaseAdmin.from('quote_requests').select('*', { count: 'exact', head: true });
+  if (status) q = q.eq('status', status);
+  return q;
+}
+
 adminDashboardRouter.get(
   '/summary',
   asyncHandler(async (req, res) => {
-    const [quotesRes, servicesRes, materialsRes, projectsRes, recentQuotesRes] = await Promise.all([
-      supabaseAdmin.from('quote_requests').select('status'),
-      supabaseAdmin.from('service_categories').select('is_active'),
-      supabaseAdmin.from('materials').select('in_stock'),
-      supabaseAdmin.from('portfolio_projects').select('is_published, is_before_after_featured'),
+    const [
+      totalQ,
+      newQ,
+      contactedQ,
+      quotedQ,
+      inProgressQ,
+      completedQ,
+      totalSvc,
+      activeSvc,
+      totalMat,
+      inStockMat,
+      totalPrj,
+      pubPrj,
+      baPrj,
+      recentQuotesRes,
+    ] = await Promise.all([
+      countQuoteStatus(),
+      countQuoteStatus('new'),
+      countQuoteStatus('contacted'),
+      countQuoteStatus('quoted'),
+      countQuoteStatus('in_progress'),
+      countQuoteStatus('completed'),
+      supabaseAdmin.from('service_categories').select('*', { count: 'exact', head: true }),
+      supabaseAdmin
+        .from('service_categories')
+        .select('*', { count: 'exact', head: true })
+        .eq('is_active', true),
+      supabaseAdmin.from('materials').select('*', { count: 'exact', head: true }),
+      supabaseAdmin
+        .from('materials')
+        .select('*', { count: 'exact', head: true })
+        .eq('in_stock', true),
+      supabaseAdmin.from('portfolio_projects').select('*', { count: 'exact', head: true }),
+      supabaseAdmin
+        .from('portfolio_projects')
+        .select('*', { count: 'exact', head: true })
+        .eq('is_published', true),
+      supabaseAdmin
+        .from('portfolio_projects')
+        .select('*', { count: 'exact', head: true })
+        .eq('is_published', true)
+        .eq('is_before_after_featured', true),
       supabaseAdmin
         .from('quote_requests')
         .select(
@@ -28,43 +71,34 @@ adminDashboardRouter.get(
         .limit(6),
     ]);
 
-    if (quotesRes.error || servicesRes.error || materialsRes.error || projectsRes.error) {
-      throw new AppError(500, 'DASHBOARD_SUMMARY_FAILED', 'Không thể tổng hợp số liệu bảng điều khiển.');
+    if (totalQ.error || recentQuotesRes.error) {
+      throw new AppError(
+        500,
+        'DASHBOARD_SUMMARY_FAILED',
+        'Không thể tổng hợp số liệu bảng điều khiển.'
+      );
     }
 
-    const quoteRows = quotesRes.data ?? [];
-    const statusCount = {
-      total: quoteRows.length,
-      newCount: quoteRows.filter((q) => q.status === 'new').length,
-      contactedCount: quoteRows.filter((q) => q.status === 'contacted').length,
-      quotedCount: quoteRows.filter((q) => q.status === 'quoted').length,
-      inProgressCount: quoteRows.filter((q) => q.status === 'in_progress').length,
-      completedCount: quoteRows.filter((q) => q.status === 'completed').length,
-    };
-
-    const serviceRows = servicesRes.data ?? [];
-    const materialRows = materialsRes.data ?? [];
-    const projectRows = projectsRes.data ?? [];
-
-    const recentHydrated = await Promise.all(
-      (recentQuotesRes.data ?? []).map(async (item) => ({
-        ...item,
-        photo_signed_urls: await createSignedQuotePhotoUrls(item.photo_paths ?? []),
-      }))
-    );
+    const recentHydrated = await hydrateBatchQuoteSignedUrls(recentQuotesRes.data ?? []);
 
     sendSuccess(res, {
       adminProfile: req.admin,
-      quotes: statusCount,
+      quotes: {
+        total: totalQ.count ?? 0,
+        newCount: newQ.count ?? 0,
+        contactedCount: contactedQ.count ?? 0,
+        quotedCount: quotedQ.count ?? 0,
+        inProgressCount: inProgressQ.count ?? 0,
+        completedCount: completedQ.count ?? 0,
+      },
       catalog: {
-        totalServices: serviceRows.length,
-        activeServices: serviceRows.filter((s) => s.is_active).length,
-        totalMaterials: materialRows.length,
-        inStockMaterials: materialRows.filter((m) => m.in_stock).length,
-        totalProjects: projectRows.length,
-        publishedProjects: projectRows.filter((p) => p.is_published).length,
-        featuredBeforeAfter: projectRows.filter((p) => p.is_published && p.is_before_after_featured)
-          .length,
+        totalServices: totalSvc.count ?? 0,
+        activeServices: activeSvc.count ?? 0,
+        totalMaterials: totalMat.count ?? 0,
+        inStockMaterials: inStockMat.count ?? 0,
+        totalProjects: totalPrj.count ?? 0,
+        publishedProjects: pubPrj.count ?? 0,
+        featuredBeforeAfter: baPrj.count ?? 0,
       },
       recentQuotes: recentHydrated,
     });

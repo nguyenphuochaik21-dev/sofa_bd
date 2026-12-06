@@ -39,7 +39,8 @@ d:\sofa\
 ├── supabase/                       # Phase 1 COMPLETE
 │   ├── migrations/
 │   │   ├── 001_initial_schema.sql  # 6 core tables, triggers, indexes, BG-YYYY-XXXX lead sequence
-│   │   └── 002_rls_and_storage_policies.sql # Row Level Security + Storage bucket policies
+│   │   ├── 002_rls_and_storage_policies.sql # Row Level Security + Storage bucket policies
+│   │   └── 003_performance_indexes.sql # High-volume pagination & search composite indexes
 │   ├── seed/
 │   │   └── seed_data.sql           # Authentic Vietnamese services, PBR materials, projects & settings
 │   └── scripts/
@@ -65,6 +66,7 @@ d:\sofa\
 │   │   │   └── validateMiddleware.ts # Generic Zod body/query validators
 │   │   ├── modules/
 │   │   │   ├── health/health.routes.ts       # GET /api/v1/health
+│   │   │   ├── catalog/catalog.routes.ts     # GET /api/v1/catalog (4-in-1 bootstrap + 60s SWR cache)
 │   │   │   ├── settings/settings.module.ts   # GET /api/v1/settings, PUT /api/v1/admin/settings
 │   │   │   ├── services/                     # services.dto.ts, services.repository.ts, services.routes.ts
 │   │   │   ├── materials/                    # materials.dto.ts, materials.routes.ts
@@ -73,8 +75,8 @@ d:\sofa\
 │   │   │   ├── uploads/uploads.routes.ts     # POST /api/v1/admin/uploads (-> site-media public bucket)
 │   │   │   ├── accounts/                     # accounts.dto.ts, accounts.routes.ts (/api/v1/admin/accounts password & Owner CRUD)
 │   │   │   └── dashboard/dashboard.routes.ts # GET /api/v1/admin/dashboard/summary
-│   │   ├── types/http.ts           # AppError, AuthenticatedAdmin, asyncHandler, sendSuccess
-│   │   └── utils/slugifyVi.ts      # Vietnamese diacritic-safe URL slug generator
+│   │   ├── types/http.ts           # AppError, AuthenticatedAdmin, asyncHandler, sendSuccess (+ pagination meta)
+│   │   └── utils/                  # slugifyVi.ts & cache.ts (in-memory TTL cache + instant Admin invalidation)
 │   └── tests/
 │       └── api.integration.test.ts # Live Supertest + Supabase E2E API test suite
 │
@@ -127,7 +129,7 @@ d:\sofa\
         ├── hooks/useCatalogData.ts # Parallel catalog loader with seamless offline fallback
         ├── data/fallbackCatalog.ts # Curated Vietnamese fallback dataset
         ├── types/domain.ts         # End-to-end TypeScript domain contracts
-        ├── utils/format.ts         # formatVnd, buildTelHref, buildZaloHref, Vietnamese enum maps
+        ├── utils/                  # format.ts & imageCompressor.ts (client-side WebP compression < 350KB)
         ├── styles/                 # tokens.css (6 semantic hex tokens) & index.css (stitched borders, focus rings)
         └── test/                   # setup.ts, customerPortal.test.tsx, threeEngine.test.tsx, adminPortal.test.tsx
     └── e2e/
@@ -188,7 +190,9 @@ All credentials live in `d:\sofa\.env.local`:
 | **Vercel `/api/v1/*` routing or `/admin` SPA refresh `404`** | Vercel Edge / Serverless | `d:\sofa\vercel.json` (`rewrites`, `functions.includeFiles`) & `d:\sofa\api\index.js` |
 | **Admin API returns `401 TOKEN_EXPIRED_OR_INVALID` or `403 FORBIDDEN_ADMIN_ONLY`** | Backend Auth | `d:\sofa\backend\src\middlewares\authMiddleware.ts` (`requireAdmin`, `SUPABASE_JWKS_URL` ES256 check, `admin_profiles.is_active`) |
 | **Customer Quote upload fails (`INVALID_IMAGE_TYPE` / `INVALID_FILE_SIGNATURE` / `LIMIT_FILE_SIZE`)** | Backend Upload & Quotes | `d:\sofa\backend\src\middlewares\uploadMiddleware.ts` (`uploadQuotePhotos`, `detectSafeExtension`) & `src\modules\quotes\quotes.routes.ts` (`uploadCustomerChairPhotos`) |
-| **Customer chair photos broken in `/admin` (`photo_signed_urls` empty)** | Backend Storage | `d:\sofa\backend\src\config\supabase.ts` (`createSignedQuotePhotoUrls`) & `src\modules\quotes\quotes.routes.ts` (`hydrateSignedUrls`) |
+| **Customerchair photos broken in `/admin` or slow N+1 Signed URL generation** | Backend Storage | `d:\sofa\backend\src\config\supabase.ts` (`hydrateBatchQuoteSignedUrls`, 45m signed URL cache) & `src\modules\quotes\quotes.routes.ts` |
+| **Public catalog stale after Admin save, or slow initial homepage load** | Backend Cache & Bootstrap | `d:\sofa\backend\src\utils\cache.ts` (`invalidateCatalogCache`) & `d:\sofa\backend\src\modules\catalog\catalog.routes.ts` (`GET /api/v1/catalog`) |
+| **Large phone photo upload slow or `413` on Vercel** | Frontend Upload Optimizer | `d:\sofa\frontend\src\utils\imageCompressor.ts` (`compressImageForUpload`) |
 | **Admin CRUD validation error (`400 VALIDATION_ERROR`) on Services, Materials, Projects, or Settings** | Backend DTOs | `src\modules\services\services.dto.ts`, `src\modules\materials\materials.dto.ts`, `src\modules\projects\projects.dto.ts`, `src\modules\settings\settings.module.ts` |
 | **Admin media upload (`.png`/`.jpg`/`.webp`/`.glb`) fails** | Backend Admin Uploads | `d:\sofa\backend\src\modules\uploads\uploads.routes.ts` (`adminUploadsRouter`) |
 | **Vietnamese slug has unexpected characters** | Backend Utils | `d:\sofa\backend\src\utils\slugifyVi.ts` (`slugifyVi`) |

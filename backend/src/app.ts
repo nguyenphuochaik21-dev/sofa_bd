@@ -5,6 +5,7 @@ import { corsOptions } from './config/cors.js';
 import { globalErrorHandler, notFoundHandler } from './middlewares/errorMiddleware.js';
 import { publicApiLimiter } from './middlewares/rateLimitMiddleware.js';
 import { adminAccountsRouter } from './modules/accounts/accounts.routes.js';
+import { publicCatalogRouter } from './modules/catalog/catalog.routes.js';
 import { adminDashboardRouter } from './modules/dashboard/dashboard.routes.js';
 import { healthRouter } from './modules/health/health.routes.js';
 import {
@@ -33,6 +34,8 @@ export function createApp() {
   app.use(
     helmet({
       crossOriginResourcePolicy: { policy: 'cross-origin' },
+      frameguard: { action: 'deny' },
+      referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
     })
   );
   app.use(cors(corsOptions));
@@ -42,6 +45,7 @@ export function createApp() {
 
   // Public Customer Portal Endpoints
   app.use('/api/v1/health', healthRouter);
+  app.use('/api/v1/catalog', publicCatalogRouter);
   app.use('/api/v1/settings', publicSettingsRouter);
   app.use('/api/v1/services', publicServicesRouter);
   app.use('/api/v1/materials', publicMaterialsRouter);

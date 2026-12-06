@@ -1,4 +1,5 @@
 import { Box, Check, Sparkles } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import type {
   CustomizerSelection,
   MaterialItem,
@@ -43,6 +44,30 @@ export function AtelierShowcaseSection({
   onApplySelectionToQuote,
   canvasSlot,
 }: AtelierShowcaseSectionProps) {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const [shouldMountCanvas, setShouldMountCanvas] = useState<boolean>(
+    () => typeof IntersectionObserver === 'undefined'
+  );
+
+  // Lazy-initialize heavy WebGL Three.js context only when scrolling near #phong-thu-3d
+  useEffect(() => {
+    if (shouldMountCanvas || typeof IntersectionObserver === 'undefined') return;
+    const el = sectionRef.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShouldMountCanvas(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '450px 0px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [shouldMountCanvas]);
+
   const swatches =
     activeMaterial.swatches_json && activeMaterial.swatches_json.length > 0
       ? activeMaterial.swatches_json
@@ -69,22 +94,23 @@ export function AtelierShowcaseSection({
 
   return (
     <section
+      ref={sectionRef}
       id="phong-thu-3d"
-      className="border-b brass-hairline bg-atelier-surface py-16 sm:py-24"
+      className="border-b brass-hairline bg-atelier-surface py-14 sm:py-20"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
+        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
           <div className="max-w-xl">
-            <p className="inline-flex items-center gap-2 text-sm font-medium text-atelier-brass">
+            <p className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-atelier-brass">
               <Box className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Phòng thử chất liệu &amp; phối màu 3D tương tác 360°</span>
+              <span>Phòng thử chất liệu 3D 360°</span>
             </p>
-            <h2 className="mt-2 font-display text-3xl font-semibold text-atelier-ivory sm:text-4xl lg:text-[2.65rem]">
-              Xoay 360°, phóng cận mặt da và ướm màu trực quan trước khi may
+            <h2 className="mt-1.5 font-display text-3xl font-semibold text-atelier-ivory sm:text-4xl">
+              Xoay 360° &amp; ướm màu da trực quan trước khi may
             </h2>
           </div>
 
-          {/* 3D Seating Model Selector — Single-row swipeable on mobile, crisp single-row segmented on PC */}
+          {/* 1-Tap 3D Seating Model Selector */}
           <div
             className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 no-scrollbar sm:mx-0 sm:px-0 sm:pb-0 lg:shrink-0"
             role="tablist"
@@ -98,8 +124,11 @@ export function AtelierShowcaseSection({
                   type="button"
                   role="tab"
                   aria-selected={isSelected}
-                  onClick={() => onChangePreset(preset)}
-                  className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs xl:text-sm font-medium transition-colors ${
+                  onClick={() => {
+                    setShouldMountCanvas(true);
+                    onChangePreset(preset);
+                  }}
+                  className={`min-h-[42px] shrink-0 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs xl:text-sm font-medium transition-colors ${
                     isSelected
                       ? 'bg-atelier-brass text-atelier-bg font-semibold shadow-sm'
                       : 'bg-atelier-bg text-atelier-muted border brass-hairline hover:border-atelier-brass/50 hover:text-atelier-ivory'
@@ -112,14 +141,17 @@ export function AtelierShowcaseSection({
           </div>
         </div>
 
-        <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch lg:gap-7">
+        <div className="mt-7 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch lg:gap-7">
           {/* Interactive 3D Stage (8 cols) */}
           <div className="relative flex flex-col overflow-hidden rounded-2xl bg-atelier-bg shadow-atelier stitched-border lg:col-span-8">
-            {canvasSlot ?? (
+            {shouldMountCanvas && canvasSlot ? (
+              canvasSlot
+            ) : (
               <div className="relative flex min-h-[420px] flex-1 sm:min-h-[540px] flex-col items-center justify-center p-6 text-center">
                 <img
                   src={PRESET_FALLBACK_IMAGE[activePreset]}
                   alt={MODEL_PRESET_LABELS[activePreset]}
+                  loading="lazy"
                   className="absolute inset-0 h-full w-full object-cover opacity-35"
                 />
                 <div className="relative z-10 max-w-md rounded-2xl bg-atelier-surface/90 p-6 backdrop-blur-md border brass-hairline">
@@ -138,21 +170,24 @@ export function AtelierShowcaseSection({
             )}
           </div>
 
-          {/* Right Tactile Swatch & Finish Control Panel (4 cols) */}
+          {/* Right Clean Tactile Swatch & Finish Control Panel (4 cols) */}
           <div className="flex flex-col justify-between rounded-2xl bg-atelier-bg p-5 sm:p-6 atelier-panel lg:col-span-4">
             <div>
               <p className="text-xs font-semibold text-atelier-brass">
-                1. Chọn dòng chất liệu bọc
+                1. Chọn dòng chất liệu
               </p>
-              <div className="mt-3 space-y-2">
+              <div className="mt-2.5 space-y-2">
                 {materials.map((mat) => {
                   const isChosen = mat.id === activeMaterial.id;
                   return (
                     <button
                       key={mat.id}
                       type="button"
-                      onClick={() => onChangeMaterial(mat)}
-                      className={`flex min-h-[44px] w-full items-center justify-between gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-xs transition-colors ${
+                      onClick={() => {
+                        setShouldMountCanvas(true);
+                        onChangeMaterial(mat);
+                      }}
+                      className={`flex min-h-[44px] w-full items-center justify-between gap-2.5 rounded-xl px-3.5 py-2 text-left text-xs transition-colors ${
                         isChosen
                           ? 'bg-atelier-elevated border border-atelier-brass text-atelier-ivory shadow-sm'
                           : 'bg-atelier-surface border brass-hairline text-atelier-muted hover:border-atelier-brass/45 hover:text-atelier-ivory'
@@ -173,22 +208,25 @@ export function AtelierShowcaseSection({
                 })}
               </div>
 
-              <div className="mt-6 flex items-baseline justify-between gap-2">
+              <div className="mt-5 flex items-baseline justify-between gap-2">
                 <p className="text-xs font-semibold text-atelier-brass">
-                  2. Chọn sắc độ màu
+                  2. Đổi màu sắc
                 </p>
                 <span className="truncate text-xs text-atelier-ivory font-medium">
                   {activeSwatch.name_vi}
                 </span>
               </div>
-              <div className="mt-3 flex flex-wrap gap-2.5">
+              <div className="mt-2.5 flex flex-wrap gap-2.5">
                 {swatches.map((sw) => {
                   const isSw = sw.hex === activeSwatch.hex && sw.code === activeSwatch.code;
                   return (
                     <button
                       key={`${sw.code}-${sw.hex}`}
                       type="button"
-                      onClick={() => onChangeSwatch(sw)}
+                      onClick={() => {
+                        setShouldMountCanvas(true);
+                        onChangeSwatch(sw);
+                      }}
                       title={sw.name_vi}
                       aria-label={`Đổi màu 3D sang ${sw.name_vi}`}
                       className={`flex h-11 w-11 items-center justify-center rounded-full border-2 transition-transform ${
@@ -204,9 +242,9 @@ export function AtelierShowcaseSection({
                 })}
               </div>
 
-              <div className="mt-6 rounded-xl bg-atelier-surface p-3.5 border brass-hairline">
+              <div className="mt-5 rounded-xl bg-atelier-surface p-3 border brass-hairline">
                 <label className="flex cursor-pointer items-center justify-between gap-3 text-xs text-atelier-ivory">
-                  <span>Đường gân &amp; chỉ khâu đôi nổi tương phản kem/đồng</span>
+                  <span>Viền gân &amp; chỉ khâu đôi nổi tương phản</span>
                   <input
                     type="checkbox"
                     checked={stitchingContrast}
@@ -217,13 +255,7 @@ export function AtelierShowcaseSection({
               </div>
             </div>
 
-            <div className="mt-6 border-t brass-hairline pt-5">
-              <div className="mb-3 flex items-center justify-between text-xs text-atelier-muted">
-                <span>Độ nhám bề mặt (Roughness):</span>
-                <span className="font-mono tabular-nums text-atelier-ivory">
-                  {activeMaterial.pbr_config?.roughness ?? 0.44}
-                </span>
-              </div>
+            <div className="mt-5 border-t brass-hairline pt-4">
               <button
                 type="button"
                 onClick={handleSendToQuote}
